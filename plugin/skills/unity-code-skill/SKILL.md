@@ -28,7 +28,7 @@ For a mixed defect, start with the first incorrect state visible to a caller. Tr
 
 ## Claude Code integration
 
-- Scripts run with `python3 -B` from `${CLAUDE_SKILL_DIR}/scripts/`; sibling Skills are at `${CLAUDE_SKILL_DIR}/../<skill>/`. Read one heading with the section reader: `python3 -B "${CLAUDE_SKILL_DIR}/scripts/read_topic.py" <skill> "<reference>.md#<anchor>"` (no arguments prints the task menu).
+- Scripts run with `python3 -B` from `${CLAUDE_SKILL_DIR}/scripts/`; sibling Skills are at `${CLAUDE_SKILL_DIR}/../<skill>/`. Read one heading with the section reader: `python3 -B "${CLAUDE_SKILL_DIR}/scripts/read_topic.py" <skill> "references/<file>.md#<anchor>"` (no arguments prints the task menu).
 - General work — task scope and acceptance, project Cache, Git, verification evidence, shared project memory and the final report — follows the `qin-claude-skills` pack when installed. This pack's helpers are self-contained and work without it.
 - Live Editor control (MCP) and Unity's official Claude Code plugin complement these rules: see [Unity MCP and official tooling](references/unity-mcp.md).
 
