@@ -8,6 +8,7 @@ the top entry always equals `plugin/.claude-plugin/plugin.json`.
 First Claude Code edition, ported from `qin-unity-skills@938daac`. Verified with Claude Code 2.1.345.
 
 ### Added
+- Shared memory note: no vault code in this pack; project memory goes through `qin-claude-skills`, which follows qin-llm-wiki, and both update together.
 - Claude Code plugin layout (`plugin/`) installed as the skills-dir plugin `qin-claude-unity-skill@skills-dir`.
 - `tools/` installer, updater, status, rollback, uninstaller and `verify.py`; receipts and backups in `~/.claude/qin-skill-packs/`.
 - SessionStart hook that is silent outside Unity projects and reports outstanding tagged Unity runs inside them.

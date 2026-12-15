@@ -23,6 +23,8 @@ EXCLUDED_DIRS = {"tests", "__pycache__", ".git", "Cache", ".pytest_cache", ".myp
 EXCLUDED_FILES = ("*.pyc", "*.pyo", ".DS_Store", "*.log")
 MARKER = ".qin-pack.json"
 KEEP_BACKUPS = 3
+# Present only in a pack that uses the shared qin-llm-wiki vault; it records the version this pack follows.
+WIKI_PIN = REPO / "tools" / "qin-llm-wiki.json"
 
 
 class PackError(RuntimeError):
@@ -238,6 +240,21 @@ def rollback(home=None):
     return {"status": "rolled_back", "name": name, "version": marker.get("version"), "restored_from": str(latest)}
 
 
+def wiki_status():
+    """Compare the installed shared qin-llm-wiki with the version this pack was verified against."""
+    pin = read_json(WIKI_PIN)
+    if not pin:
+        return None
+    try:
+        from importlib import metadata
+        installed = metadata.version("qin-llm-wiki")
+    except Exception:  # not installed, or no package metadata
+        installed = None
+    state = "not_installed" if installed is None else "verified" if installed == pin["verified_version"] else "changed"
+    return {"repository": pin["repository"], "verified_version": pin["verified_version"],
+            "verified_commit": pin["verified_commit"], "installed_version": installed, "state": state}
+
+
 def status(home=None):
     data = manifest()
     where = locations(data["name"], home)
@@ -245,13 +262,14 @@ def status(home=None):
     marker = read_json(target / MARKER) if target.is_dir() else None
     installed_digest = tree_digest(target) if target.is_dir() else None
     source_digest = tree_digest(PLUGIN_SOURCE)
+    wiki = wiki_status()
     return {"name": data["name"], "source_version": data["version"], "source": str(REPO), "git": git_revision(),
             "installed": bool(marker), "installed_version": (marker or {}).get("version"), "target": str(target),
             "installed_matches_source": installed_digest == source_digest if marker else None,
             "installed_modified_since_install": (installed_digest != marker.get("digest")) if marker else None,
             "backups": sorted(path.name for path in where["backups"].iterdir()) if where["backups"].is_dir() else [],
             "conflicts": conflicts(data["name"], skill_names(PLUGIN_SOURCE), where["home"]),
-            "claude_code_version": claude_version()}
+            "claude_code_version": claude_version(), **({"qin_llm_wiki": wiki} if wiki else {})}
 
 
 def _remove_empty(path):

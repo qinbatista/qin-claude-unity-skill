@@ -5,6 +5,7 @@
 | Pack version | see `plugin/.claude-plugin/plugin.json` |
 | Last verified Claude Code | 2.1.345 (desktop-bundled CLI, macOS arm64), 2026-12-14 |
 | Minimum Claude Code | 2.1.x with skills-dir plugins (`claude plugin init`, `<name>@skills-dir`) |
+| Shared memory | No vault code here; `qin-claude-skills` follows qin-llm-wiki and owns vault access |
 | Python | 3.9+ (tested with `/usr/bin/python3` 3.9.6). Image tools need Pillow 10.1+ (and numpy where noted); video evidence needs ffmpeg |
 | Unity | Rules target Unity 2022.3 LTS and Unity 6; native fixtures were recorded with Unity 6000.6.7f1 / 6000.7.0f1. No Unity Editor is required to install or test the pack itself |
 | Platforms | macOS verified; Linux expected (POSIX paths, `fcntl` locks); Windows untested (`py -3`, no `fcntl`) |

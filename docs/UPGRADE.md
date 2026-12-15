@@ -23,5 +23,14 @@ This page is the maintainer checklist for one upgrade of this repository.
    retired features, test results) and update COMPATIBILITY.md.
 10. Commit locally. Push only when the owner asks.
 
+## Shared memory (qin-llm-wiki)
+
+This pack has no vault code. Project memory goes through the general pack's
+`project-memory-skill`, which follows the shared [qin-llm-wiki](https://github.com/qinbatista/qin-llm-wiki)
+(one infrastructure for every AI client, no Claude edition). When qin-llm-wiki changes, update it
+and `qin-claude-skills` together (see that repository's `docs/UPGRADE.md#follow-qin-llm-wiki`).
+Change this pack in the same update only when its project-memory owner catalog
+(`plugin/skills/unity-code-skill/assets/project-memory-owners.json`) is affected.
+
 The Codex edition is never a source for an upgrade. Compare against it only when the owner
 explicitly asks; see [CODEX_PARITY.md](CODEX_PARITY.md).

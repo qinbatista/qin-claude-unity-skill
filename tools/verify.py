@@ -1,13 +1,16 @@
 """Run every maintained check for this pack and print one line per suite.
 
 Usage:
-  python3 tools/verify.py              # source checks: pack tests, Skill tests, repo tests, plugin validation
+  python3 tools/verify.py              # source checks: pack tests, Skill tests, repo tests, plugin validation,
+                                       # and a qin-llm-wiki round trip when the pack follows qin-llm-wiki
   python3 tools/verify.py --installed  # also check the installed copy: drift, receipt and hook smoke test
   python3 tools/verify.py --list       # list the suites without running them
 
 Exit status is non-zero when any suite fails. Suites that need an unavailable tool are reported as SKIP.
 """
 import argparse
+import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -55,6 +58,48 @@ def check_registry():
         return "SKIP", "no registry auditor", ""
     code, output = run([sys.executable, "-B", str(script), "--project-root", str(REPO)])
     return ("PASS" if code == 0 else "FAIL"), "test registry", output
+
+
+def check_wiki():
+    """Round-trip the installed shared qin-llm-wiki in a throwaway vault: init, write, recall, verify."""
+    wiki = packlib.wiki_status()
+    if wiki is None:
+        return "SKIP", "pack has no vault code (no tools/qin-llm-wiki.json)", ""
+    if wiki["installed_version"] is None:
+        return "SKIP", "qin-llm-wiki is not installed; see docs/UPGRADE.md#follow-qin-llm-wiki", ""
+    scripts = REPO / "plugin" / "skills" / "project-memory-skill" / "scripts"
+    site = Path(importlib.util.find_spec("qin_llm_wiki").origin).parents[1]
+    with tempfile.TemporaryDirectory(prefix="qin-wiki-") as temporary:
+        root = Path(temporary).resolve()
+        vault, project, home = root / "vault", root / "wiki-check", root / "home"
+        project.mkdir()
+        home.mkdir()
+        source = project / "worker.py"
+        source.write_text("def run():\n    return 'wiki-check'\n", encoding="utf-8")
+        outcome = root / "outcome.json"
+        outcome.write_text(json.dumps({
+            "module": "worker", "summary": "Round-trip marker from tools/verify.py", "reason": "qin-llm-wiki compatibility",
+            "result": "run() returns the marker", "files": ["worker.py"], "symbols": ["run"],
+            "source_hashes": {"worker.py": hashlib.sha256(source.read_bytes()).hexdigest()},
+            "verification_status": "passed", "verification": ["Read back worker.py"]}), encoding="utf-8")
+        env = {"HOME": str(home), "CLAUDE_CONFIG_DIR": str(home / ".claude"), "CLAUDE_OBSIDIAN_VAULT": str(vault),
+               "PYTHONPATH": str(site)}
+        python = [sys.executable, "-B"]
+        steps = [("init", python + ["-m", "qin_llm_wiki", "init", "--vault", str(vault)]),
+                 ("write", python + [str(scripts / "ending_memory.py"), "--project-root", str(project),
+                                     "--vault", str(vault), "--outcome", str(outcome)]),
+                 ("recall", python + [str(scripts / "project_knowledge.py"), "recall", "--project-root", str(project),
+                                      "--vault", str(vault), "--module", "worker", "--query", "round-trip marker"]),
+                 ("verify", python + ["-m", "qin_llm_wiki", "verify", "--vault", str(vault)])]
+        for name, command in steps:
+            code, output = run(command, cwd=root, env=env, timeout=300)
+            if code != 0 or (name == "recall" and "Round-trip marker" not in output):
+                return "FAIL", f"qin-llm-wiki {wiki['installed_version']}: {name} failed", output
+    detail = f"qin-llm-wiki {wiki['installed_version']}: init, write, recall, verify"
+    if wiki["state"] == "changed":
+        return "WARN", detail + f" pass, but this pack was verified with {wiki['verified_version']}; "\
+            "follow docs/UPGRADE.md#follow-qin-llm-wiki", ""
+    return "PASS", detail, ""
 
 
 def check_validate():
@@ -117,7 +162,7 @@ def main():
     args = parser.parse_args()
 
     checks = [(name, lambda n=name, p=path: check_unittest(n, p)) for name, path in unittest_suites()]
-    checks += [("registry", check_registry), ("validate", check_validate)]
+    checks += [("registry", check_registry), ("qin-llm-wiki", check_wiki), ("validate", check_validate)]
     if args.installed:
         checks += [("installed", check_installed), ("installed-hook", check_installed_hook)]
     if args.list:
