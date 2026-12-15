@@ -148,6 +148,8 @@ def surface_files(base, name, donor, settings, directory, parent, ranges):
                                       lambda match: match[1] + format(value, ".7g"), definition)
         if changed != 1:
             raise ValueError(f"The source variant has no unique setting for {field}.")
+    # GUID seed strings are an asset-identity format shared with the Codex edition: the same name must
+    # produce the same Unity GUID in either client, so the original pack name stays in these seeds.
     guid = uuid.uuid5(uuid.NAMESPACE_URL, "qin-unity-skills/author-channel/" + name).hex
     meta = (TEMPLATE / (str(source) + ".meta")).read_text(encoding="utf-8")
     files = {name + ".prefab": definition.encode(), name + ".prefab.meta":
@@ -200,6 +202,7 @@ def parcel_files(base, name, profile, settings, *, original_surface=False):
         minimum = max(.34, float(hold[1]) if hold else .5) + 1.4
         if duration < minimum - 1e-6:
             raise ValueError(f"The curtain duration must allow its hold and runoff ({minimum:g} s).")
+    # Same compatibility GUID seeds as surface_files; do not rename.
     recipe_guid = uuid.uuid5(uuid.NAMESPACE_URL, "qin-unity-skills/author-water-recipe/" + name).hex
     prefab_guid = uuid.uuid5(uuid.NAMESPACE_URL, "qin-unity-skills/author-channel/" + name).hex
     definition = (base / prefab).read_text(encoding="utf-8").replace("value: " + donor, "value: " + name)

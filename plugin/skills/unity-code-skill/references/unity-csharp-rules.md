@@ -2,7 +2,7 @@
 
 This is the common C# style reference. Unity-specific architecture and lifecycle rules apply to Unity projects; other C# work uses its actual runtime.
 
-Follow the shared [code-writing philosophy](https://github.com/qinbatista/qin-codex-skills/blob/master/code-skill/references/code-writing-philosophy.md) and the receiving project's actual contracts.
+Follow the shared code-writing philosophy (general pack `qin-claude-skills:code-skill`, `references/code-writing-philosophy.md`) and the receiving project's actual contracts.
 
 ## C# style
 
@@ -22,7 +22,7 @@ Use the [Skill entry](../SKILL.md) to select the applicable Unity reference. The
 
 ## Prompt strings and Editor controls
 
-Use the C# string form supported by the project's language version. Preserve interpolation and escaping deliberately. Use the shared [prompt guidance](https://github.com/qinbatista/qin-codex-skills/blob/master/prompt-skill/SKILL.md) for prompt design.
+Use the C# string form supported by the project's language version. Preserve interpolation and escaping deliberately. Use the general pack's prompt skill (`qin-claude-skills:prompt-skill`) for prompt design.
 
 For Editor selector rows with contextual refresh or sync buttons, set explicit popup and button styles so both use the same row height.
 

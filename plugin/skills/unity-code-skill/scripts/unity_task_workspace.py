@@ -16,6 +16,19 @@ from hidden_process import hidden_process_options
 
 
 RECEIPT = "unity-task.json"
+# The general Skill pack that owns task Cache allocation and cleanup.
+GENERAL_PACK = "qin-claude-skills"
+
+
+def claude_home():
+    """Return the Claude Code configuration directory: CLAUDE_CONFIG_DIR, then ~/.claude."""
+    configured = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
+    return Path(configured).expanduser() if configured else Path.home() / ".claude"
+
+
+def workflow_scripts():
+    """Locate the installed general pack's Workflow scripts without assuming that pack exists."""
+    return claude_home() / "skills" / GENERAL_PACK / "skills" / "workflow-skill" / "scripts"
 
 
 def require_type(path, predicate):
@@ -186,8 +199,8 @@ def main():
             sub.add_argument("command", nargs=argparse.REMAINDER)
         if operation == "close":
             sub.add_argument("--check-only", action="store_true", help="Check the external inventory and live asset tag")
-            sub.add_argument("--cleanup-tool", type=Path,
-                             default=Path.home() / ".agents/skills/qin-codex-skills/workflow-skill/scripts/task_cache_cleanup.py")
+            sub.add_argument("--cleanup-tool", type=Path, default=workflow_scripts() / "task_cache_cleanup.py",
+                             help="Workflow task_cache_cleanup.py; defaults to the general pack in the Claude home")
     args = parser.parse_args()
     try:
         project = args.project.resolve(strict=True)

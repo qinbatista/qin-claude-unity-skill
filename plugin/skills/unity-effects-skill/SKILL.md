@@ -1,6 +1,8 @@
 ---
 name: unity-effects-skill
-description: Create and verify Unity particle effects, VFX Graphs, Shader Graphs, animated materials, 2D water simulations and spells.
+description: >-
+  Create and verify Unity particle effects, VFX Graph, Shader Graph and HLSL shaders, animated
+  materials, 2D water simulations and water spells with native replay. Unity Shader、粒子与特效。
 ---
 
 # Unity Effects

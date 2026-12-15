@@ -4,7 +4,7 @@ Use this workflow for final package bytes. For a website or source size review, 
 
 ## Install the tools
 
-1. Use the installed Game Assets List directory containing `SKILL.md` as `<skill>`. A native Codex plugin supplies it under `skills/unity-game-assets-list-skill/`. For a fresh grouped installation, use the [pack installer](https://github.com/qinbatista/qin-unity-skills#install-the-global-skill-pack) and resolve `~/.agents/skills/qin-unity-skills/unity-game-assets-list-skill/`.
+1. Use the installed Game Assets List directory containing `SKILL.md` as `<skill>`. The Claude Code plugin installs it at `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/qin-claude-unity-skill/skills/unity-game-assets-list-skill/`. For a fresh installation, run the source repository's installer (`tools/install.py`, described in its README install section).
 2. Use the [tagged task workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) as `<task>`. Create a Python 3.11 or newer environment there and use its interpreter for each command.
 
    | Host | Create the environment | Install the package reader |

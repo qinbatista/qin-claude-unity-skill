@@ -63,9 +63,9 @@ Use the installed Unity or package version's official guidance for uncovered eng
 
 ## Read one section
 
-Run the [reader](../scripts/read_topic.py) without arguments for the task menu or pass a menu fragment such as `"#optimize-by-cost"`. For any Skill in the menu, pass its installed name or the part between `unity-` and `-skill`. For example, `iphone-duo`, `unity-iphone-duo-skill` and `qin-unity-skills:unity-iphone-duo-skill` open the same operations.
+Run the [reader](../scripts/read_topic.py) without arguments for the task menu or pass a menu fragment such as `"#optimize-by-cost"`. For any Skill in the menu, pass its installed name or the part between `unity-` and `-skill`. For example, `iphone-duo`, `unity-iphone-duo-skill` and `qin-claude-unity-skill:unity-iphone-duo-skill` open the same operations.
 
-Add a quoted link from the Skill entry to read a section with its prerequisites. A bare Markdown reference lists headings. Open linked data, code or artwork directly when required. Resolve `<pack>` to the installed group or the plugin's `skills` directory.
+Add a quoted link from the Skill entry to read a section with its prerequisites. A bare Markdown reference lists headings. Open linked data, code or artwork directly when required. `<pack>` is the plugin's `skills` directory, i.e. `${CLAUDE_SKILL_DIR}/..` from any Skill in this pack.
 
 ```text
 macOS/Linux: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" assets "references/texture-intake.md#size-new-world-art"
@@ -74,20 +74,8 @@ python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "ref
 Scene lookup: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-assets-list "#find-a-scene-and-its-assets-by-id"
 ```
 
-## Require routing across projects
+## Automatic routing in Claude Code
 
-To check Unity leftovers whenever a new Codex task starts, include the following in the user's global `AGENTS.md`. It applies to tasks that use the grouped installation.
+No global configuration is needed. Claude Code selects these Skills from their descriptions, and the pack's SessionStart hook adds one short line in Unity projects (detected by `ProjectSettings/ProjectVersion.txt`) that names this menu, the closing runtime cost review and the explanation format, plus any outstanding tagged Unity runs found by `unity_task_workspace.py review`. Outside Unity projects the hook prints nothing.
 
-```text
-At the start of every new local task, check for leftover Unity CLI and test runs before allocating scratch or applying general Cache cleanup. Check the current project and any exact project roots with outstanding Unity runs identified in recent task receipts, including when starting work in a different project. When the Qin Unity Skills are installed, run ~/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_task_workspace.py with Python 3, -B and the arguments review --project "<absolute project root>" for each such root that has a Cache directory. For any tagged runs it finds, follow the installed unity-code-skill/references/unity-cli.md cleanup procedure. Close confirmed finished runs and verify their removal. Preserve active consumers, held inputs and authored assets.
-```
-
-For a standalone installation, append this paragraph to your Codex user `developer_instructions`.
-
-```text
-For Unity or C# work, follow the current project's startup and source-owner rules, then read ~/.agents/skills/qin-unity-skills/unity-code-skill/references/global-skill-routing.md and open the domain entry and sections for the task. Before completing any Unity task, follow the runtime cost review in unity-performance-skill. Use the specialist sections that fit the affected path.
-
-Whenever the user asks to explain a Unity Skill, concept, code, feature, or Editor workflow, read ~/.agents/skills/qin-unity-skills/unity-tech-explain-skill/SKILL.md and apply its three-section answer format. This applies even when the user does not name a Skill or the explanation is part of a larger request. Use an explicitly requested format when provided.
-```
-
-If the general Qin pack already routes Unity work here, append only the explanation paragraph. Verify it in a fresh Codex session with an ordinary Unity explanation request. Use the general pack's Code and Verify entries for shared writing and evidence standards.
+Manual invocation uses the plugin-qualified names, for example `/qin-claude-unity-skill:unity-code-skill`. When the general `qin-claude-skills` pack is installed, its Code and Verify Skills supply shared writing and evidence standards and its Task Analyze, Workflow and Project Memory Skills own scope, Cache, Git and memory.

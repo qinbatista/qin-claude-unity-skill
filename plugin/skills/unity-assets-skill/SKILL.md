@@ -1,6 +1,9 @@
 ---
 name: unity-assets-skill
-description: Import, move, replace or remove Unity assets while preserving references. Tune sprite scale, atlases and texture compression.
+description: >-
+  Import, place, move, replace or remove Unity assets while preserving GUIDs and references; set world
+  Sprite PPU, atlases and texture compression (ASTC, ETC, BC, Crunch) by role and target platform.
+  Unity 资源导入与管理、Texture/Sprite/Atlas 优化。
 ---
 
 # Unity Assets

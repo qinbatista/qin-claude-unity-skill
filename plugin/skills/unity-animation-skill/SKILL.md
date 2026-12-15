@@ -1,6 +1,8 @@
 ---
 name: unity-animation-skill
-description: Author or fix Unity character motion, Animator clips, Blend Trees and 2D rigs. Use for sliding feet, gait timing and Spine migration.
+description: >-
+  Author or fix Unity character motion: Animator clips, transitions, Blend Trees, events, 2D rigs,
+  sliding feet, gait timing, motion curves and Spine-to-Unity migration. Unity 动画、角色表现。
 ---
 
 # Unity Animation

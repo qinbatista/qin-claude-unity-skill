@@ -1,6 +1,13 @@
 ---
 name: unity-code-skill
-description: Write or review C# and implement Unity gameplay, ScriptableObject saves and SDK integrations. Route mixed Unity requests and pack changes.
+description: >-
+  Write or review Unity C# and implement gameplay logic, ScriptableObject data and saves,
+  Controller/Manager data ownership, Jobs, SDK and server integrations, Editor tools, Unity CLI and
+  Unity MCP use. Routes mixed Unity requests to the right Qin Unity Skill. Unity C#
+  架构与编码规范、ScriptableObject、游戏业务逻辑、Unity CLI/MCP。
+when_to_use: >-
+  Any Unity or Unity C# task, and mixed or unfamiliar Unity requests (start at its task menu). For
+  explanations use unity-tech-explain-skill.
 ---
 
 # Unity Code
@@ -19,6 +26,12 @@ For linked gameplay use `explain game-code-logic`, or `explain yofa-plugin` for 
 
 For a mixed defect, start with the first incorrect state visible to a caller. Trace its writer and the next lifecycle transition before choosing between gameplay, persistence and presentation changes.
 
+## Claude Code integration
+
+- Scripts run with `python3 -B` from `${CLAUDE_SKILL_DIR}/scripts/`; sibling Skills are at `${CLAUDE_SKILL_DIR}/../<skill>/`. Read one heading with the section reader: `python3 -B "${CLAUDE_SKILL_DIR}/scripts/read_topic.py" <skill> "<reference>.md#<anchor>"` (no arguments prints the task menu).
+- General work — task scope and acceptance, project Cache, Git, verification evidence, shared project memory and the final report — follows the `qin-claude-skills` pack when installed. This pack's helpers are self-contained and work without it.
+- Live Editor control (MCP) and Unity's official Claude Code plugin complement these rules: see [Unity MCP and official tooling](references/unity-mcp.md).
+
 ## Choose an operation
 
 | Operation | Read for this task |
@@ -32,6 +45,7 @@ For a mixed defect, start with the first incorrect state visible to a caller. Tr
 | Route an SO property to storage, audit startup or per-view sync, or implement optimistic transactions | [Restore server-backed SOs once per binding](references/so-data-controller.md#restore-server-backed-sos-once-per-binding) and [reconcile writes by outcome](references/so-data-controller.md#reconcile-writes-by-their-outcome). See [Gold Panner](references/so-gold-panner-case.md), [storage modes](references/so-data-controller.md#choose-one-mode-per-domain), [mode costs](references/so-data-controller.md#audit-storage-cost-by-mode), [whole-file checkpoints](references/so-data-controller.md#batch-whole-file-saves) and the [pickup walkthrough](references/so-data-controller.md#run-the-pickup-walkthrough). |
 | Define a scene Singleton or maintain a legacy ScriptableObject save | Use the [Singleton definition and Manager example](references/unity-game-code-structure-design.md#singleton-managers) and the [local save base and data example](references/unity-lifecycle-and-serialization.md#scriptableobject-local-files). Both include portable C# source. |
 | Save ScriptableObject data for an offline-capable game with optional cloud sync | [Local-first ScriptableObject cloud saves](references/local-first-cloud-saves.md#implement-a-local-first-save) pairs the local JSON with a replaceable cloud adapter. |
+| Connect Claude Code to an open Unity Editor, or choose between MCP and CLI batch mode | [Unity MCP and official tooling](references/unity-mcp.md). |
 | Write or review C# | [Style and method boundaries](references/unity-csharp-rules.md#c-style) and the [source check](#c-source-checks). Call the real owner directly. |
 | Choose a callback, handle reentry or edit serialized state | [Frame cadence](references/unity-lifecycle-and-serialization.md#frame-callbacks), [async ownership](references/unity-lifecycle-and-serialization.md#async-and-main-thread-safety) or [serialization](references/unity-lifecycle-and-serialization.md#serialization-and-authored-data), according to the change. |
 | Schedule Jobs or move Controllers in batches | [Scheduling and reuse](references/runtime-resources-and-gc.md#schedule-data-and-bound-reuse). For centralized movement the Job writes root positions and the Manager publishes one read-only batch after completion when Controllers consume it. [Completed Job batches](references/unity-game-code-structure-design.md#completed-job-batches) |

@@ -1,6 +1,9 @@
 ---
 name: unity-ui-skill
-description: Build and adapt Unity UI Toolkit screens for safe areas, orientation changes, localized text, artwork and touch input.
+description: >-
+  Build and adapt Unity UI Toolkit screens (UXML, USS, C#): layout, safe areas, orientation and
+  foldables, localization, artwork sizing, buttons and touch input, whole-game UI verification. Unity
+  UI Toolkit 界面制作与屏幕适配。
 ---
 
 # Unity UI

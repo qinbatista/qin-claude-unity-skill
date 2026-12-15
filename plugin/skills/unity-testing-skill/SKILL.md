@@ -1,6 +1,9 @@
 ---
 name: unity-testing-skill
-description: Run Unity Editor, Play Mode, Player and device tests. Diagnose crashes, frame spikes or memory growth and verify test builds.
+description: >-
+  Run and diagnose Unity Edit Mode, Play Mode, Player and device tests (Android, iOS, simulator);
+  reproduce crashes, frame spikes or memory growth; build and verify test packages. Unity 自动化测试、Play
+  Mode/Edit Mode、真机验证。
 ---
 
 # Unity Testing

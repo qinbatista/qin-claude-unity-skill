@@ -1,6 +1,9 @@
 ---
 name: unity-game-assets-list-skill
-description: Open a live, scene-only asset website directly from a Unity project. Reopen a matching game Cache or scan it in isolation. Find duplicate images and near-4K textures. Measure peak zoom, size flipbook cells, optimize PNGs and verify the source savings. Trace dynamic IDs, inspect assets in Play Mode, review unused or test content, scenes, Addressables, APK, AAB or IPA.
+description: >-
+  Analyze and visualize a Unity game's assets: open a live scene-only asset website, find duplicate
+  and near-4K textures, measure peak zoom, size flipbooks, optimize PNGs, trace dynamic IDs, review
+  unused or test content, scenes, Addressables, APK, AAB or IPA contents. 游戏资源分析与可视化、包体审查。
 ---
 
 # Game Assets List

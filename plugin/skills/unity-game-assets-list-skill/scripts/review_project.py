@@ -22,10 +22,11 @@ from player_gallery import project_view, write_review
 from live_gallery import Gallery
 from player_assets import capture, publish_complete_report, source_fingerprint
 from scene_assets import META_GUID, scene_guids
+from unity_task_workspace import workflow_scripts
 
 
 FILES = ("index.html", "assets.csv", "audit.json")
-WORKFLOW = Path.home() / ".agents/skills/qin-codex-skills/workflow-skill/scripts"
+WORKFLOW = workflow_scripts()
 
 
 @contextmanager
@@ -316,7 +317,7 @@ def main(argv=None):
     parser.add_argument("--language", choices=("en", "zh"))
     parser.add_argument("--max-bytes", type=int, default=1000000)
     parser.add_argument("--edge", type=int, default=4092)
-    parser.add_argument("--task-id", default=os.environ.get("CODEX_THREAD_ID") or "asset-review-" + uuid4().hex)
+    parser.add_argument("--task-id", default=os.environ.get("CLAUDE_CODE_SESSION_ID") or "asset-review-" + uuid4().hex)
     parser.add_argument("--serve", action="store_true", help="Print a private loopback URL while the review is active")
     parser.add_argument("--keep", action="store_true", help="Keep the offline snapshot after serving")
     parser.set_defaults(inventory=None, probe=None, spec=None, path=None, scene_id=None, routes=None)

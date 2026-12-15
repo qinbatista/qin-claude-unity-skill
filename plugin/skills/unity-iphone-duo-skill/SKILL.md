@@ -1,6 +1,8 @@
 ---
 name: unity-iphone-duo-skill
-description: Diagnose Unity games on iPhone Duo across cover and unfolded displays, including rotation, live folding, launch and touch.
+description: >-
+  Diagnose and adapt Unity games on iPhone Duo (foldable) across the cover and inner displays:
+  rotation, live folding, cold launch, window geometry and physical touch. iPhone Duo 折叠屏适配与真机验证。
 ---
 
 # Unity iPhone Duo

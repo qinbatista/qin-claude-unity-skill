@@ -27,7 +27,7 @@ Verify the initial state, a real change and a settled request that keeps the loo
 
 ## Async and main-thread safety
 
-Apply [current-operation and lifetime ownership](https://github.com/qinbatista/qin-codex-skills/blob/master/code-skill/references/state-and-side-effects.md#let-only-the-current-operation-publish), including pooled reuse and late callbacks. The following rules add Unity-specific constraints.
+Apply current-operation and lifetime ownership from the general pack's code skill (`qin-claude-skills:code-skill`, `references/state-and-side-effects.md`, section *Let only the current operation publish*), including pooled reuse and late callbacks. The following rules add Unity-specific constraints.
 
 - Await work or retain a named task with lifetime cancellation and observed completion and exceptions. A required `async void` Unity callback handles errors at that callback boundary.
 - Resume Unity-object access on the Unity main thread and verify the owning lifecycle is current after an await.

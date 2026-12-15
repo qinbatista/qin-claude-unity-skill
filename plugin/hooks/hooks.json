@@ -1,0 +1,17 @@
+{
+  "description": "Qin Unity pack: in Unity projects only, one routing line plus outstanding tagged Unity runs. Silent elsewhere.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

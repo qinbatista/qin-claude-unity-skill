@@ -6,10 +6,13 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-from fluid_preview import hidden_process_options
+# Import the shared helper directly so verification does not require the optional Pillow preview.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "unity-code-skill/scripts"))
+from hidden_process import hidden_process_options
 
 
 BASELINE = Path(__file__).resolve().parents[1] / "assets/water-library-baseline.json"

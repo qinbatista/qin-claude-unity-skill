@@ -2,7 +2,7 @@
 
 ## Project rules and shared workflows
 
-Start with the receiving project's `AGENTS.md` and follow its declared order for project Skills and shared sources. Within their scope, project rules take precedence over this global pack. Keep the game's gameplay rules, architecture, asset paths and bindings, versions, platform defaults, and acceptance criteria with their project owners. Use global guidance for decisions those sources leave open.
+Start with the receiving project's `CLAUDE.md` or `AGENTS.md` and follow its declared order for project Skills and shared sources. Within their scope, project rules take precedence over this global pack. Keep the game's gameplay rules, architecture, asset paths and bindings, versions, platform defaults, and acceptance criteria with their project owners. Use global guidance for decisions those sources leave open.
 
 For YoFaAssets-linked work, resolve the registered owner and read `explain task-entry`, the current catalog and the selected topic with its required references. That owner defines the shared CLI and update workflow. The game selects the concrete runner, settings, fixtures and evidence. The linked daily check runs on the first eligible Unity CLI command of the local day under the registered workflow. A source-only lookup or documentation task in a linked project uses source and reference readback without an additional version probe. If a required owner is unreadable, report the exact source failure and follow the registered workflow's recovery rules.
 

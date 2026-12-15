@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+# Sibling Skills: plugin/skills/ in the repository, <claude home>/skills/qin-claude-unity-skill/skills/ when installed.
 PACK = Path(__file__).resolve().parents[2]
+PLUGIN = "qin-claude-unity-skill"
 HUB = "references/global-skill-routing.md"
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
@@ -49,7 +51,8 @@ def markdown_headings(lines):
 
 def read_topic(domain, address):
     """Resolve a menu-relative link and return its text, outline or scoped section."""
-    skill = re.fullmatch(r"\$?(?:qin-unity-skills:)?unity-([a-z0-9-]+)-skill", domain)
+    # Accept bare and plugin-qualified Skill names, optionally written as a /command or $mention.
+    skill = re.fullmatch(r"[$/]?(?:" + re.escape(PLUGIN) + r":)?unity-([a-z0-9-]+)-skill", domain)
     if skill:
         domain = skill[1]
     elif not re.fullmatch(r"[a-z0-9-]+", domain):

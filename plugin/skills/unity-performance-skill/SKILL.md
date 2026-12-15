@@ -1,6 +1,9 @@
 ---
 name: unity-performance-skill
-description: Optimize Unity texture size, repeated assets, zoom budgets, allocations, asset lifetimes, physics and rendering. Set up adaptive mobile frame pacing.
+description: >-
+  Review and optimize Unity runtime cost: memory, GC and allocations, CPU, GPU and overdraw, texture
+  size and residency, asset lifetimes, physics, pooling, and adaptive mobile (Android/iOS) frame
+  pacing. Required closing review for every Unity change. Unity 内存、GC、CPU、GPU 性能优化与移动端适配。
 ---
 
 # Unity Performance

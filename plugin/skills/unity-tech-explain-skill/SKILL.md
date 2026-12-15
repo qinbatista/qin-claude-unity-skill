@@ -1,6 +1,8 @@
 ---
 name: unity-tech-explain-skill
-description: Explain how Unity code, gameplay systems, Editor controls or Skills work and how to use them.
+description: >-
+  Explain how Unity code, gameplay systems, ScriptableObjects, Editor controls or these Skills work
+  and how to use them, as a three-part answer (简短说明 / 具体代码 / 详细说明和步骤). Unity 技术讲解。
 ---
 
 # Unity Tech Explain

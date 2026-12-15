@@ -32,7 +32,7 @@ Use the receiving game's production scenes, navigation and native runner. The [s
 For a whole-game run, preflight before opening Unity. Start the shell in the [tagged Cache workspace](../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations) and set `RUN` to that absolute directory. In PowerShell, use `py -3 -B` and set the corresponding paths.
 
 ```sh
-VERIFY="$HOME/.agents/skills/qin-unity-skills/unity-ui-skill/scripts/verify_surface_matrix.py"
+VERIFY="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/qin-claude-unity-skill/skills/unity-ui-skill/scripts/verify_surface_matrix.py"
 python3 -B "$VERIFY" "$RUN/expected.json" --whole-inventory "$RUN/whole-inventory.json" --plan-only
 ```
 
@@ -45,7 +45,7 @@ For a working example of a receiver-owned native command, the [Charge Pulse samp
 ```sh
 export CHARGE_PULSE_EVIDENCE="$RUN/frames"
 mkdir -p "$CHARGE_PULSE_EVIDENCE"
-python3 -B "$HOME/.agents/skills/qin-unity-skills/unity-code-skill/scripts/unity_cli_daily.py" test "$SAMPLE" --non-interactive --no-pager --mode EditMode --filter ResponsiveLayoutCases.ConfirmationMatchesCanvas --output "$RUN/confirmation.xml" -- -logFile "$RUN/confirmation.log"
+python3 -B "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/qin-claude-unity-skill/skills/unity-code-skill/scripts/unity_cli_daily.py" test "$SAMPLE" --non-interactive --no-pager --mode EditMode --filter ResponsiveLayoutCases.ConfirmationMatchesCanvas --output "$RUN/confirmation.xml" -- -logFile "$RUN/confirmation.log"
 ```
 
 That sample's XML and frames prove the selected layout case. For receivers that emit the portable JSONL, run the appropriate final command.

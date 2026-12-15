@@ -18,12 +18,12 @@ For server connection changes and incoming gameplay data, [choose the owner for 
 
 ## Optional provider and proof boundary
 
-Use [state and side-effect ownership](https://github.com/qinbatista/qin-codex-skills/blob/master/code-skill/references/state-and-side-effects.md) for configuration handoff, operation identity, duplicate callbacks, and uncertain retries; keep those semantics in the actual service owner.
+Use state and side-effect ownership from the general pack's code skill (`qin-claude-skills:code-skill`, `references/state-and-side-effects.md`) for configuration handoff, operation identity, duplicate callbacks, and uncertain retries; keep those semantics in the actual service owner.
 
 - The optional SDK assembly may be absent. Keep compile-time provider selection and runtime availability explicit; do not scatter conditional SDK branches through gameplay callers.
 - Preserve cancellation, exception, offline, and retry semantics at the provider boundary. Do not add silent fallback providers or report a successful cloud/device operation from local source inspection alone.
 - Use a thin test UI only to exercise the public facade. It must not become a second service owner or bypass the neutral interface.
-- Claim editor, device, cloud, sandbox, production, or general-availability support only when that exact surface has fresh evidence under [Verify's target-bound evidence](https://github.com/qinbatista/qin-codex-skills/blob/master/verify-skill/SKILL.md#bind-evidence-to-the-actual-target).
+- Claim editor, device, cloud, sandbox, production, or general-availability support only when that exact surface has fresh evidence under the general pack's verify skill (`qin-claude-skills:verify-skill`, section *Bind evidence to the actual target*).
 
 ## Purchase and durable side effects
 
