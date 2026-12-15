@@ -13,7 +13,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 PROJECT = Path(__file__).resolve().parents[4]
-PACK = PROJECT / "plugins/qin-unity-skills/skills/unity-performance-skill"
+PACK = PROJECT / "plugin/skills/unity-performance-skill"
 spec = importlib.util.spec_from_file_location("packaged_performance_replay", PACK / "scripts/replay_cases.py")
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)

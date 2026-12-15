@@ -11,32 +11,61 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import yaml
-
 
 PROJECT = Path(__file__).resolve().parents[4]
+PLUGIN = PROJECT / "plugin"
+SKILLS = PLUGIN / "skills"
+PLUGIN_NAME = "qin-claude-unity-skill"
 MARKDOWN_LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-UNITY_CLI_GUIDE = PROJECT / "unity-code-skill/references/unity-cli.md"
-UNITY_ROUTING_GUIDE = PROJECT / "unity-code-skill/references/global-skill-routing.md"
-SHARED_GUIDES = {UNITY_CLI_GUIDE, PROJECT / "unity-code-skill/references/contributing.md"}
-PERFORMANCE = PROJECT / "unity-performance-skill"
-TECH_EXPLAIN = PROJECT / "unity-tech-explain-skill/SKILL.md"
-DUO_ENTRY = PROJECT / "unity-iphone-duo-skill/SKILL.md"
+UNITY_CLI_GUIDE = SKILLS / "unity-code-skill/references/unity-cli.md"
+UNITY_ROUTING_GUIDE = SKILLS / "unity-code-skill/references/global-skill-routing.md"
+SHARED_GUIDES = {UNITY_CLI_GUIDE, SKILLS / "unity-code-skill/references/contributing.md"}
+PERFORMANCE = SKILLS / "unity-performance-skill"
+TECH_EXPLAIN = SKILLS / "unity-tech-explain-skill/SKILL.md"
+DUO_ENTRY = SKILLS / "unity-iphone-duo-skill/SKILL.md"
 DUO_OWNERS = {
-    PROJECT / "unity-ui-skill/SKILL.md",
-    PROJECT / "unity-ui-skill/references/layout-and-input.md",
-    PROJECT / "unity-ui-skill/references/screen-adaptation.md",
-    PROJECT / "unity-ui-skill/references/screen-profiles.md",
-    PROJECT / "unity-testing-skill/SKILL.md",
-    PROJECT / "unity-testing-skill/references/runtime-and-artifact-evidence.md",
+    SKILLS / "unity-ui-skill/SKILL.md",
+    SKILLS / "unity-ui-skill/references/layout-and-input.md",
+    SKILLS / "unity-ui-skill/references/screen-adaptation.md",
+    SKILLS / "unity-ui-skill/references/screen-profiles.md",
+    SKILLS / "unity-testing-skill/SKILL.md",
+    SKILLS / "unity-testing-skill/references/runtime-and-artifact-evidence.md",
 }
+# Repository documents that catalog every published Skill when they are present.
+CATALOG_DOCUMENTS = (PROJECT / "README.md", PROJECT / "docs/yofaassets-comparison.md")
+
+
+def frontmatter(source):
+    """Read the flat YAML frontmatter Claude Code uses for a Skill, without third-party parsers."""
+    prefix, header, instructions = source.split("---\n", 2)
+    if prefix:
+        raise ValueError("SKILL.md must start with a frontmatter fence")
+    fields, key = {}, None
+    for line in header.splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line[0] in " \t":
+            if key is None:
+                raise ValueError(f"Continuation without a key: {line!r}")
+            fields[key] = (fields[key] + " " + line.strip()).strip()
+            continue
+        key, separator, value = line.partition(":")
+        if not separator or not re.fullmatch(r"[A-Za-z0-9_-]+", key):
+            raise ValueError(f"Unsupported frontmatter line: {line!r}")
+        value = value.strip()
+        if value in {">", ">-", "|", "|-"}:
+            value = ""
+        elif len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+            value = value[1:-1]
+        if key in fields:
+            raise ValueError(f"Duplicate frontmatter key: {key}")
+        fields[key] = value
+    return fields, instructions
 
 
 class PublicSkillCatalogTests(unittest.TestCase):
     def surface_verifier(self):
-        script = PROJECT / "unity-ui-skill/scripts/verify_surface_matrix.py"
-        mirror = PROJECT / "plugins/qin-unity-skills/skills/unity-ui-skill/scripts/verify_surface_matrix.py"
-        self.assertEqual(script.read_bytes(), mirror.read_bytes())
+        script = SKILLS / "unity-ui-skill/scripts/verify_surface_matrix.py"
         spec = importlib.util.spec_from_file_location("surface_matrix", script)
         verifier = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(verifier)
@@ -168,30 +197,28 @@ class PublicSkillCatalogTests(unittest.TestCase):
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
                 verifier.reconcile_inventory(expected, dict(discovery, **changed))
 
+    def linked_entries(self, document):
+        targets = MARKDOWN_LINK.findall(document.read_text(encoding="utf-8"))
+        local_entries = (
+            (document.parent / target).resolve()
+            for target in targets
+            if target.endswith("/SKILL.md") and "://" not in target
+        )
+        return {entry for entry in local_entries if entry.parent.parent == SKILLS}
+
     def test_all_catalogs_list_the_same_public_packages(self):
-        entries = set(PROJECT.glob("unity-*-skill/SKILL.md"))
-        self.assertTrue(entries)
+        entries = set(SKILLS.glob("unity-*-skill/SKILL.md"))
+        self.assertEqual(len(entries), 10)
         index = json.loads((PROJECT / "skills/ai-index/index.json").read_text(encoding="utf-8"))
         routed = {
             PROJECT / source / "SKILL.md"
             for module in index["modules"]
             for source in module["sources"]
-            if re.fullmatch(r"unity-[a-z0-9-]+-skill", source)
+            if re.fullmatch(r"plugin/skills/unity-[a-z0-9-]+-skill", source)
         }
         self.assertEqual(routed, entries)
-        release = json.loads((PROJECT / "plugins/qin-unity-skills/skills.json").read_text(encoding="utf-8"))
-        self.assertCountEqual(release, [entry.parent.name for entry in entries])
-        for document in (PROJECT / "README.md", PROJECT / "docs/yofaassets-comparison.md", UNITY_ROUTING_GUIDE):
-            targets = MARKDOWN_LINK.findall(document.read_text(encoding="utf-8"))
-            local_entries = (
-                (document.parent / target).resolve()
-                for target in targets
-                if target.endswith("/SKILL.md") and "://" not in target
-            )
-            linked = {entry for entry in local_entries if entry.parent.parent == PROJECT}
-            with self.subTest(document=document.relative_to(PROJECT)):
-                self.assertEqual(linked, entries)
-        testing = PROJECT / "unity-testing-skill/SKILL.md"
+        self.assertEqual(self.linked_entries(UNITY_ROUTING_GUIDE), entries)
+        testing = SKILLS / "unity-testing-skill/SKILL.md"
         packaging = {
             (UNITY_ROUTING_GUIDE.parent / target.split("#", 1)[0]).resolve()
             for target in MARKDOWN_LINK.findall(UNITY_ROUTING_GUIDE.read_text(encoding="utf-8"))
@@ -200,33 +227,47 @@ class PublicSkillCatalogTests(unittest.TestCase):
         self.assertEqual(packaging, {testing})
         self.assertIn("\n## Test packaging\n", testing.read_text(encoding="utf-8"))
 
-    def test_codex_discovery_and_starter_prompts(self):
-        release = PROJECT / "plugins/qin-unity-skills"
-        for name in json.loads((release / "skills.json").read_text(encoding="utf-8")):
-            with self.subTest(skill=name):
-                folder = release / "skills" / name
-                source = (folder / "SKILL.md").read_text(encoding="utf-8")
-                prefix, header, instructions = source.split("---\n", 2)
-                self.assertEqual(prefix, "")
-                metadata = yaml.safe_load(header)
-                self.assertEqual(metadata["name"], name)
-                self.assertIsInstance(metadata["description"], str)
+    def test_repository_documents_link_every_published_skill(self):
+        entries = set(SKILLS.glob("unity-*-skill/SKILL.md"))
+        present = [document for document in CATALOG_DOCUMENTS if document.is_file()]
+        if not present:
+            self.skipTest("No repository catalog document is present")
+        for document in present:
+            with self.subTest(document=document.relative_to(PROJECT)):
+                self.assertEqual(self.linked_entries(document), entries)
+
+    def test_claude_plugin_discovery_and_skill_metadata(self):
+        manifest = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["name"], PLUGIN_NAME)
+        for field in ("version", "description"):
+            self.assertIsInstance(manifest[field], str)
+            self.assertTrue(manifest[field].strip())
+        folders = sorted(folder for folder in SKILLS.iterdir() if folder.is_dir())
+        self.assertTrue(folders)
+        for folder in folders:
+            with self.subTest(skill=folder.name):
+                metadata, instructions = frontmatter((folder / "SKILL.md").read_text(encoding="utf-8"))
+                self.assertEqual(metadata["name"], folder.name)
                 self.assertTrue(metadata["description"].strip())
                 self.assertTrue(instructions.strip())
-                settings = yaml.safe_load((folder / "agents/openai.yaml").read_text(encoding="utf-8"))
-                interface = settings["interface"]
-                self.assertTrue(interface["display_name"].strip())
-                self.assertTrue(25 <= len(interface["short_description"]) <= 64)
-                self.assertIn(f"${name}", interface["default_prompt"].split())
-                self.assertIs(settings.get("policy", {}).get("allow_implicit_invocation", True), True)
+                # The Codex packages allowed implicit invocation; keep every Skill model-invocable.
+                self.assertNotEqual(metadata.get("disable-model-invocation", "false").lower(), "true")
+                self.assertFalse((folder / "agents/openai.yaml").exists())
+
+    def test_frontmatter_reader_handles_quotes_and_folded_values(self):
+        fields, body = frontmatter('---\nname: "x-skill"\ndescription: >-\n  First line\n  second line\n---\nBody\n')
+        self.assertEqual(fields, {"name": "x-skill", "description": "First line second line"})
+        self.assertEqual(body, "Body\n")
+        for source in ("name: x\n---\n", "---\nname: x\nname: y\n---\n", "---\n  orphan\n---\n"):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                frontmatter(source)
 
     def test_screen_profiles_and_reader_ship_together(self):
-        source = PROJECT / "unity-ui-skill"
-        published = PROJECT / "plugins/qin-unity-skills/skills/unity-ui-skill"
+        published = SKILLS / "unity-ui-skill"
         for path in ("SKILL.md", "assets/screen-layouts.json", "assets/ScreenLayoutPolicy.cs", "assets/camera-aperture.svg", "references/screen-profiles.md"):
             with self.subTest(path=path):
-                self.assertEqual((source / path).read_bytes(), (published / path).read_bytes())
-        policy = json.loads((source / "assets/screen-layouts.json").read_text(encoding="utf-8"))
+                self.assertTrue((published / path).is_file())
+        policy = json.loads((published / "assets/screen-layouts.json").read_text(encoding="utf-8"))
         self.assertEqual(policy["version"], 2)
         self.assertEqual(policy["edgeActions"]["sideCameraPlacement"], "shift-inward")
         self.assertEqual(policy["edgeActions"]["sideCameraAppearance"], "authored")
@@ -245,7 +286,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
     def test_layout_and_gameplay_skills_route_to_existing_game_architecture(self):
         self.assertIn("\n## Existing-game architecture\n", UNITY_CLI_GUIDE.read_text(encoding="utf-8"))
         for name in ("unity-assets-skill", "unity-code-skill"):
-            entry = PROJECT / name / "SKILL.md"
+            entry = SKILLS / name / "SKILL.md"
             targets = MARKDOWN_LINK.findall(entry.read_text(encoding="utf-8"))
             with self.subTest(skill=name):
                 routes = {
@@ -257,7 +298,7 @@ class PublicSkillCatalogTests(unittest.TestCase):
 
     def test_package_links_resolve_and_references_are_linked(self):
         self.assertIn("\n## Standalone CLI\n", UNITY_CLI_GUIDE.read_text(encoding="utf-8"))
-        entries = set(PROJECT.glob("unity-*-skill/SKILL.md"))
+        entries = set(SKILLS.glob("unity-*-skill/SKILL.md"))
         for entry in sorted(entries):
             package = entry.parent
             linked_files = set()
@@ -281,35 +322,35 @@ class PublicSkillCatalogTests(unittest.TestCase):
                     if not local_path or "://" in local_path:
                         continue
                     resolved = (document.parent / local_path).resolve()
-                    with self.subTest(document=document.relative_to(PROJECT), target=target):
+                    with self.subTest(document=document.relative_to(SKILLS), target=target):
                         routed_entry = document == UNITY_ROUTING_GUIDE and resolved in entries
-                        shared_reader = resolved == PROJECT / "unity-code-skill/scripts/read_topic.py"
+                        shared_reader = resolved == SKILLS / "unity-code-skill/scripts/read_topic.py"
                         explanation = resolved == TECH_EXPLAIN
                         audit_handoff = (
                             package.name == "unity-assets-skill"
-                            and resolved == PROJECT / "unity-game-assets-list-skill/references/asset-audit.md"
+                            and resolved == SKILLS / "unity-game-assets-list-skill/references/asset-audit.md"
                             and target.partition("#")[2] in {
                                 "check-sizes-without-launching-unity", "open-selected-assets-in-unity", "resolve-game-ids"
                             }
                         )
                         asset_handoff = (
-                            resolved == PROJECT / "unity-assets-skill/SKILL.md"
+                            resolved == SKILLS / "unity-assets-skill/SKILL.md"
                             and target.partition("#")[2] in {
                                 "admit-artwork-and-textures",
                                 "replace-an-asset-and-delete-the-old-version",
                             }
                         )
                         content_review_cases = {
-                            PROJECT / "unity-assets-skill/SKILL.md": "trace-a-ui-image-to-painted-output",
-                            PROJECT / "unity-assets-skill/references/texture-intake.md": "gold-panner-resource-dictionary-migration",
+                            SKILLS / "unity-assets-skill/SKILL.md": "trace-a-ui-image-to-painted-output",
+                            SKILLS / "unity-assets-skill/references/texture-intake.md": "gold-panner-resource-dictionary-migration",
                         }
                         case_section = content_review_cases.get(document)
                         asset_review = (case_section is not None
                                         and resolved == PERFORMANCE / "references/mobile-content-review.md"
                                         and target.endswith("#" + case_section))
                         review = resolved == PERFORMANCE / "SKILL.md" and target.endswith("#review-every-unity-task")
-                        whole_ui = (document == PROJECT / "unity-testing-skill/SKILL.md" and
-                                    resolved == PROJECT / "unity-ui-skill/references/layout-and-input.md" and
+                        whole_ui = (document == SKILLS / "unity-testing-skill/SKILL.md" and
+                                    resolved == SKILLS / "unity-ui-skill/references/layout-and-input.md" and
                                     target.endswith("#run-whole-game-ui-verification"))
                         image_replay = (
                             resolved == PERFORMANCE / "references/performance-cases.md"
@@ -320,18 +361,15 @@ class PublicSkillCatalogTests(unittest.TestCase):
                             for entry_path in entries
                         )
                         shared_entry = routed_entry or shared_reader or explanation
-                        explanation_style = document == TECH_EXPLAIN and resolved == PROJECT / "unity-code-skill/references/unity-csharp-rules.md"
+                        explanation_style = document == TECH_EXPLAIN and resolved == SKILLS / "unity-code-skill/references/unity-csharp-rules.md"
                         server_data_ownership = (
-                            package == TECH_EXPLAIN.parent and resolved == PROJECT / "unity-code-skill/references/so-data-controller.md"
+                            package == TECH_EXPLAIN.parent and resolved == SKILLS / "unity-code-skill/references/so-data-controller.md"
                             and target.partition("#")[2] == "choose-the-owner-for-server-data"
                         )
                         explained_source = (
                             package == TECH_EXPLAIN.parent and resolved.suffix == ".cs"
-                            and (PROJECT / "unity-code-skill/assets") in resolved.parents
+                            and (SKILLS / "unity-code-skill/assets") in resolved.parents
                         )
-                        if explained_source:
-                            published = PROJECT / "plugins/qin-unity-skills/skills" / resolved.relative_to(PROJECT)
-                            self.assertEqual(resolved.read_bytes(), published.read_bytes())
                         standard_link = audit_handoff or asset_handoff or asset_review or review or image_replay or explanation_style or server_data_ownership or whole_ui or resolved in SHARED_GUIDES
                         duo_route = document in DUO_OWNERS and resolved == DUO_ENTRY
                         duo_reference = package == DUO_ENTRY.parent and resolved in DUO_OWNERS

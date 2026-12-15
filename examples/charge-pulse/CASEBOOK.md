@@ -16,16 +16,16 @@ inspection/                    Host evidence and its Python tests
 integrations/                  Addressables and VFX Graph receiver examples
 ```
 
-Use the receiving project's existing layout for production work. For a standalone feature, the example shows how to keep runtime, serialized assets and Editor tools with their actual owners. [Gameplay structure](../../unity-code-skill/references/unity-game-code-structure-design.md) · [Asset placement](../../unity-assets-skill/SKILL.md#place-by-owner) · [Native test commands](#run-the-cases)
+Use the receiving project's existing layout for production work. For a standalone feature, the example shows how to keep runtime, serialized assets and Editor tools with their actual owners. [Gameplay structure](../../plugin/skills/unity-code-skill/references/unity-game-code-structure-design.md) · [Asset placement](../../plugin/skills/unity-assets-skill/SKILL.md#place-by-owner) · [Native test commands](#run-the-cases)
 
 ## Unity Code
 
-Use the [Skill](../../unity-code-skill/SKILL.md), [C# style](../../unity-code-skill/references/unity-csharp-rules.md), [lifecycle](../../unity-code-skill/references/unity-lifecycle-and-serialization.md), [structure](../../unity-code-skill/references/unity-game-code-structure-design.md), [resource lifetime](../../unity-code-skill/references/runtime-resources-and-gc.md), [allocation patterns](../../unity-code-skill/references/allocation-and-ownership-patterns.md) and [service integration](../../unity-code-skill/references/unity-service-integration.md).
+Use the [Skill](../../plugin/skills/unity-code-skill/SKILL.md), [C# style](../../plugin/skills/unity-code-skill/references/unity-csharp-rules.md), [lifecycle](../../plugin/skills/unity-code-skill/references/unity-lifecycle-and-serialization.md), [structure](../../plugin/skills/unity-code-skill/references/unity-game-code-structure-design.md), [resource lifetime](../../plugin/skills/unity-code-skill/references/runtime-resources-and-gc.md), [allocation patterns](../../plugin/skills/unity-code-skill/references/allocation-and-ownership-patterns.md) and [service integration](../../plugin/skills/unity-code-skill/references/unity-service-integration.md).
 
 | Case | Code to inspect | Review and evidence |
 | --- | --- | --- |
-| C01 Explicit type and result ownership <a id="c01"></a> | [CSharpRuleGuardTests](../../unity-code-skill/tests/test_csharp_rule_guard.py) | Run the checker on obvious `var`, a discarded Task and a tuple discard. Named await and a switch wildcard are legal alternatives. |
-| C02 Empty wrapper, recursion and call layout <a id="c02"></a> | [CSharpRuleGuardTests](../../unity-code-skill/tests/test_csharp_rule_guard.py) | The checker flags unchanged forwarding, obvious self-recursion and avoidable vertical calls. Its good cases retain a real boundary, argument transformation and a legitimate overload. |
+| C01 Explicit type and result ownership <a id="c01"></a> | [CSharpRuleGuardTests](../../plugin/skills/unity-code-skill/tests/test_csharp_rule_guard.py) | Run the checker on obvious `var`, a discarded Task and a tuple discard. Named await and a switch wildcard are legal alternatives. |
+| C02 Empty wrapper, recursion and call layout <a id="c02"></a> | [CSharpRuleGuardTests](../../plugin/skills/unity-code-skill/tests/test_csharp_rule_guard.py) | The checker flags unchanged forwarding, obvious self-recursion and avoidable vertical calls. Its good cases retain a real boundary, argument transformation and a legitimate overload. |
 | C03 Input, state and callbacks <a id="c03"></a> | [StartPulse and ApplyAnimationStage](Assets/Scripts/ChargePulse/ChargePulseController.cs), [HUD binding](Assets/Scripts/ChargePulse/ChargePulseHudController.cs) | Button admission, ordered Animation Events and a change notification use one state owner. Play Mode rejects a repeated request and an out-of-order event. |
 | C04 Continuous frame work <a id="c04"></a> | [ScaleTo and Update](Assets/Scripts/ChargePulse/TimedRevealController.cs), [Code03](Assets/Editor/Tests/CadenceCases.cs) | Actual scale samples move between endpoints. A settled request keeps the callback disabled and the Transform's change flag clear through a frame. |
 | C05 Fixed-step physics and late presentation <a id="c05"></a> | [FixedUpdate and LateUpdate](Assets/Scripts/ChargePulse/StepMotionController.cs), [Code09](Assets/Editor/Tests/CadenceCases.cs) | Native physics changes the body and the late marker reads its result. A zero request stops work. A stable pose skips the repeated write. |
@@ -43,7 +43,7 @@ The input, animation and HUD examples use direct calls and a real event subscrib
 
 ## Unity Assets
 
-Use the [Skill](../../unity-assets-skill/SKILL.md) and [texture intake](../../unity-assets-skill/references/texture-intake.md).
+Use the [Skill](../../plugin/skills/unity-assets-skill/SKILL.md) and [texture intake](../../plugin/skills/unity-assets-skill/references/texture-intake.md).
 
 | Case | Code to inspect | Review and evidence |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ The fixture moves and importer changes run on isolated assets. A production remo
 
 ## Unity UI
 
-Use the [Skill](../../unity-ui-skill/SKILL.md), [artwork intake](../../unity-ui-skill/references/artwork-intake.md), [layout and input](../../unity-ui-skill/references/layout-and-input.md) and [screen adaptation](../../unity-ui-skill/references/screen-adaptation.md).
+Use the [Skill](../../plugin/skills/unity-ui-skill/SKILL.md), [artwork intake](../../plugin/skills/unity-ui-skill/references/artwork-intake.md), [layout and input](../../plugin/skills/unity-ui-skill/references/layout-and-input.md) and [screen adaptation](../../plugin/skills/unity-ui-skill/references/screen-adaptation.md).
 
 | Case | Code to inspect | Review and evidence |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ This original sample uses semantic UXML and USS and generated test pixels. Atlas
 
 ## Unity Animation
 
-Use the [Skill](../../unity-animation-skill/SKILL.md), [Animator](../../unity-animation-skill/references/playback-and-animator.md), [motion curves](../../unity-animation-skill/references/motion-curves.md), [reference motion](../../unity-animation-skill/references/reference-motion-review.md), [rig transfer](../../unity-animation-skill/references/rig-transfer.md) and [Spine contract](../../unity-animation-skill/references/spine-to-unity-contract.md).
+Use the [Skill](../../plugin/skills/unity-animation-skill/SKILL.md), [Animator](../../plugin/skills/unity-animation-skill/references/playback-and-animator.md), [motion curves](../../plugin/skills/unity-animation-skill/references/motion-curves.md), [reference motion](../../plugin/skills/unity-animation-skill/references/reference-motion-review.md), [rig transfer](../../plugin/skills/unity-animation-skill/references/rig-transfer.md) and [Spine contract](../../plugin/skills/unity-animation-skill/references/spine-to-unity-contract.md).
 
 | Case | Code to inspect | Review and evidence |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ The native clip and mesh cases cover direct Unity sampling and the existing puls
 
 ## Unity Effects
 
-Use the [Skill](../../unity-effects-skill/SKILL.md), [staged effects](../../unity-effects-skill/references/staged-effects.md) and [rendering and verification](../../unity-effects-skill/references/rendering-and-verification.md).
+Use the [Skill](../../plugin/skills/unity-effects-skill/SKILL.md), [staged effects](../../plugin/skills/unity-effects-skill/references/staged-effects.md) and [rendering and verification](../../plugin/skills/unity-effects-skill/references/rendering-and-verification.md).
 
 | Case | Code to inspect | Review and evidence |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ The tested graphical path is macOS Metal and the built-in render pipeline. The G
 
 ## Unity Testing and repository Skills
 
-Use the [Unity Testing Skill](../../unity-testing-skill/SKILL.md), [runtime evidence](../../unity-testing-skill/references/runtime-and-artifact-evidence.md), [repository testing Skill](../../.agents/skills/testing-skill/SKILL.md) and [project AI index](../../skills/ai-index/SKILL.md).
+Use the [Unity Testing Skill](../../plugin/skills/unity-testing-skill/SKILL.md), [runtime evidence](../../plugin/skills/unity-testing-skill/references/runtime-and-artifact-evidence.md), [repository testing Skill](../../.claude/skills/testing-skill/SKILL.md) and [project AI index](../../skills/ai-index/SKILL.md).
 
 | Case | Code to inspect | Review and evidence |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Use the [Unity Testing Skill](../../unity-testing-skill/SKILL.md), [runtime evid
 | T03 Artifact identity <a id="t03"></a> | [ipa_identity](inspection/evidence_cases.py), [fixture ZIP](inspection/test_evidence_cases.py) | Read the top-level plist, compare identifier and display name and hash the actual archive. The test uses a structured fixture archive. Device installation and store acceptance have their own evidence. |
 | T04 Cold, warm and memory scope <a id="t04"></a> | [Code05 profiler](Assets/Editor/Tests/CodeCases.cs), [first and replayed action](Assets/Editor/Tests/ChargePulseTests.cs) | Calibrate the allocation recorder and bound its measured section. Observe the actual first and repeated trigger separately. Use a device run for device frame-time or memory claims. |
 | T05 Asset, UI and media proof <a id="t05"></a> | [UiCases](Assets/Editor/Tests/UiCases.cs), [media readback](inspection/evidence_cases.py) | Verify rendered pixels, focus and real event delivery. Decode a moving artifact and check timestamps instead of treating a filename or still as motion evidence. |
-| T06 Routing and release checks <a id="t06"></a> | [catalog tests](../../.agents/skills/testing-skill/tests/test_skill_catalog.py), [C# guard tests](../../unity-code-skill/tests/test_csharp_rule_guard.py) | Match the public Skill list, AI-index routes and owned package links. Read source and generated evidence at the relevant boundary. |
+| T06 Routing and release checks <a id="t06"></a> | [catalog tests](../../.claude/skills/testing-skill/tests/test_skill_catalog.py), [C# guard tests](../../plugin/skills/unity-code-skill/tests/test_csharp_rule_guard.py) | Match the public Skill list, AI-index routes and owned package links. Read source and generated evidence at the relevant boundary. |
 | T07 Scene transition, disposal and reentry <a id="t07"></a> | [SceneReentryReplacesTheEffectAndRetiresThePriorScene](Assets/Editor/Tests/ChargePulseTests.cs) | Load the saved scene twice through its native paths, start the effect, unload it, and check that its former runtime instance is destroyed before the next load. |
 
 For device acceptance, use the authorized physical target, compatible emulator or simulator, or the configured compatible host. Bind the actual package, profile, provider and version for each result. The sample executes no device, package build or live store transaction.
@@ -132,20 +132,20 @@ For device acceptance, use the authorized physical target, compatible emulator o
 
 | Before | After | Rule audit | Native verification |
 | --- | --- | --- | --- |
-| Expected the full Sprite bounds to have zero depth. | Measure the two world axes that define the footprint. | Implementation missed the existing [texture rule](../../unity-assets-skill/references/texture-intake.md). | `Assets03` compares X and Y before and after PPU changes. The former Z assertion fails on native bounds. [AssetCases](Assets/Editor/Tests/AssetCases.cs) |
-| The allocation API returned zero in both conditions. | Require idle and deliberate-allocation controls on the same recorder before measuring. | The selected probe was wrong. The existing calibration advice needed an explicit acceptance gate. [Allocation gate](../../unity-code-skill/references/runtime-resources-and-gc.md#measure-a-recurring-path) | `Code05` requires both controls and equal outputs on the matched workloads. A silent positive control fails the case. [CodeCases](Assets/Editor/Tests/CodeCases.cs) |
-| Position and speed used separate arrays for the same Job slots. | Store both values in one native record. | Implementation missed the existing [one-record rule](../../unity-code-skill/references/unity-game-code-structure-design.md#data). | `Code04` verifies two completed schedules and the one compiled native slot container. [CodeCases](Assets/Editor/Tests/CodeCases.cs) |
-| The Shader used `line` as a local name. | Use `filament` and run the actual shader pass. | Implementation used a reserved name. The existing [backend check](../../unity-effects-skill/references/rendering-and-verification.md#observe-the-actual-render-path-and-lifetime) caught it. | `Effects04` checks Metal diagnostics and zero, half and full coverage pixels. [EffectCases](Assets/Editor/Tests/EffectCases.cs) |
-| The readback always called `Destroy`. | Retire its owned texture using the destruction API for that runtime. | The portable lifetime guidance needed an explicit mode distinction. [Release rule](../../unity-code-skill/references/runtime-resources-and-gc.md#own-acquisition-and-release) | `Effects07` checks immediate retirement and a live borrowed target. The Play test checks deferred destruction and eventual retirement. [Edit Mode case](Assets/Editor/Tests/EffectCases.cs) · [Play Mode case](Assets/Editor/Tests/ChargePulseTests.cs) |
-| The German details view retained English explanatory text. | Localize the detail heading, body and Back action together. | Implementation missed the existing [destination and locale checks](../../unity-ui-skill/references/layout-and-input.md#localized-content). | `Ui03` enters the actual German details page and asserts all three strings. Inspect the rendered destination. [UiCases](Assets/Editor/Tests/UiCases.cs) |
-| A settled request still enabled the procedural callback. | Reject the settled work before enabling it. The equality guard skips the identical Transform assignment. | The implementation missed the intent. The frame rule needed a request-time admission check. [Frame rule](../../unity-code-skill/references/unity-lifecycle-and-serialization.md#frame-callbacks) | `Code03` proves interpolation and completion, then checks the disabled callback and clear change flag after a settled request. Review the equality guard for the setter call itself. [CadenceCases](Assets/Editor/Tests/CadenceCases.cs) · [ScaleTo](Assets/Scripts/ChargePulse/TimedRevealController.cs) |
+| Expected the full Sprite bounds to have zero depth. | Measure the two world axes that define the footprint. | Implementation missed the existing [texture rule](../../plugin/skills/unity-assets-skill/references/texture-intake.md). | `Assets03` compares X and Y before and after PPU changes. The former Z assertion fails on native bounds. [AssetCases](Assets/Editor/Tests/AssetCases.cs) |
+| The allocation API returned zero in both conditions. | Require idle and deliberate-allocation controls on the same recorder before measuring. | The selected probe was wrong. The existing calibration advice needed an explicit acceptance gate. [Allocation gate](../../plugin/skills/unity-code-skill/references/runtime-resources-and-gc.md#measure-a-recurring-path) | `Code05` requires both controls and equal outputs on the matched workloads. A silent positive control fails the case. [CodeCases](Assets/Editor/Tests/CodeCases.cs) |
+| Position and speed used separate arrays for the same Job slots. | Store both values in one native record. | Implementation missed the existing [one-record rule](../../plugin/skills/unity-code-skill/references/unity-game-code-structure-design.md#data). | `Code04` verifies two completed schedules and the one compiled native slot container. [CodeCases](Assets/Editor/Tests/CodeCases.cs) |
+| The Shader used `line` as a local name. | Use `filament` and run the actual shader pass. | Implementation used a reserved name. The existing [backend check](../../plugin/skills/unity-effects-skill/references/rendering-and-verification.md#observe-the-actual-render-path-and-lifetime) caught it. | `Effects04` checks Metal diagnostics and zero, half and full coverage pixels. [EffectCases](Assets/Editor/Tests/EffectCases.cs) |
+| The readback always called `Destroy`. | Retire its owned texture using the destruction API for that runtime. | The portable lifetime guidance needed an explicit mode distinction. [Release rule](../../plugin/skills/unity-code-skill/references/runtime-resources-and-gc.md#own-acquisition-and-release) | `Effects07` checks immediate retirement and a live borrowed target. The Play test checks deferred destruction and eventual retirement. [Edit Mode case](Assets/Editor/Tests/EffectCases.cs) · [Play Mode case](Assets/Editor/Tests/ChargePulseTests.cs) |
+| The German details view retained English explanatory text. | Localize the detail heading, body and Back action together. | Implementation missed the existing [destination and locale checks](../../plugin/skills/unity-ui-skill/references/layout-and-input.md#localized-content). | `Ui03` enters the actual German details page and asserts all three strings. Inspect the rendered destination. [UiCases](Assets/Editor/Tests/UiCases.cs) |
+| A settled request still enabled the procedural callback. | Reject the settled work before enabling it. The equality guard skips the identical Transform assignment. | The implementation missed the intent. The frame rule needed a request-time admission check. [Frame rule](../../plugin/skills/unity-code-skill/references/unity-lifecycle-and-serialization.md#frame-callbacks) | `Code03` proves interpolation and completion, then checks the disabled callback and clear change flag after a settled request. Review the equality guard for the setter call itself. [CadenceCases](Assets/Editor/Tests/CadenceCases.cs) · [ScaleTo](Assets/Scripts/ChargePulse/TimedRevealController.cs) |
 
 ## Run the cases
 
-Run the native suite from the tagged Cache workspace against a task-owned copy of the Unity project, with its original Assets, Packages and ProjectSettings. Follow the [daily Unity CLI gate](../../unity-code-skill/references/unity-cli.md). Use `py -3` in place of `python3` in Windows PowerShell.
+Run the native suite from the tagged Cache workspace against a task-owned copy of the Unity project, with its original Assets, Packages and ProjectSettings. Follow the [daily Unity CLI gate](../../plugin/skills/unity-code-skill/references/unity-cli.md). Use `py -3` in place of `python3` in Windows PowerShell.
 
 ```text
-python3 -B "<repo>/unity-code-skill/scripts/unity_cli_daily.py" test "<task-project>" --non-interactive --no-pager --mode EditMode --filter Qin.UnitySamples.Tests --output "<task-cache>/results.xml" -- -logFile "<task-cache>/unity.log"
+python3 -B "<repo>/plugin/skills/unity-code-skill/scripts/unity_cli_daily.py" test "<task-project>" --non-interactive --no-pager --mode EditMode --filter Qin.UnitySamples.Tests --output "<task-cache>/results.xml" -- -logFile "<task-cache>/unity.log"
 ```
 
 Keep the graphics device enabled. Set `CHARGE_PULSE_EVIDENCE` to an existing task-owned directory for PNGs and the host test scratch. Run the host suite from that workspace with Python 3 and FFmpeg/FFprobe available. Use `py -3` on Windows.

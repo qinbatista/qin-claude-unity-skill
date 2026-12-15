@@ -11,11 +11,14 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS = ROOT / "plugins/qin-unity-skills/skills/unity-code-skill/scripts"
+SCRIPTS = ROOT / "plugin/skills/unity-code-skill/scripts"
 WORKSPACE = SCRIPTS / "unity_task_workspace.py"
-WORKFLOW = Path.home() / ".agents/skills/qin-codex-skills/workflow-skill/scripts"
 sys.path.insert(0, str(SCRIPTS))
 from hidden_process import hidden_process_options
+from unity_task_workspace import workflow_scripts
+
+# The general pack's Workflow in the Claude home (CLAUDE_CONFIG_DIR, then ~/.claude).
+WORKFLOW = workflow_scripts()
 
 
 def command(*args, cwd, success=True):
@@ -158,7 +161,8 @@ assert list(directory.iterdir()) == []
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(list(self.assets.iterdir()), [])
 
-    @unittest.skipUnless((WORKFLOW / "task_cache_cleanup.py").is_file(), "requires installed Workflow")
+    @unittest.skipUnless((WORKFLOW / "task_cache_cleanup.py").is_file(),
+                         f"requires the general pack's Workflow scripts at {WORKFLOW}")
     def test_next_day_close_removes_only_the_finished_registered_run(self):
         allocator = WORKFLOW / "task_artifact_paths.py"
         cleanup = WORKFLOW / "task_cache_cleanup.py"

@@ -1,4 +1,4 @@
-"""Exercise task routing through the same files a grouped installation receives."""
+"""Exercise task routing through the same files the Claude Code plugin installation receives."""
 
 import json
 import re
@@ -8,13 +8,20 @@ import unittest
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[4]
-RELEASE = PROJECT / "plugins/qin-unity-skills"
+RELEASE = PROJECT / "plugin"
+MANIFEST = RELEASE / ".claude-plugin/plugin.json"
 PACK = RELEASE / "skills"
 SCRIPTS = PACK / "unity-code-skill/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import read_topic as reader
 from hidden_process import hidden_process_options
 from read_topic import markdown_headings, read_topic
+
+
+def published_skills():
+    """Skill folders the plugin installs, in a stable order."""
+    return sorted(entry.parent.name for entry in PACK.glob("unity-*-skill/SKILL.md"))
 
 
 def run_reader(*args):
@@ -46,7 +53,7 @@ class InstalledRoutingTests(unittest.TestCase):
         for name in ("review_project.py", "live_gallery.py", "audit_assets.py", "optimize_textures.py",
                      "texture_review.py", "texture_budget.py", "asset_routes.py", "probe_asset_use.py", "UnityAssetUseProbe.cs"):
             path = Path("unity-game-assets-list-skill/scripts") / name
-            self.assertEqual((PACK / path).read_bytes(), (PROJECT / path).read_bytes())
+            self.assertTrue((PACK / path).is_file(), path)
 
     def test_task_and_domain_menus(self):
         entry = run_reader()
@@ -63,7 +70,9 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertEqual(settings.returncode, 0, settings.stderr)
         self.assertIn("3D light baking", settings.stdout)
         self.assertIn("signing", settings.stdout)
-        for owner in json.loads((RELEASE / "skills.json").read_text(encoding="utf-8")):
+        owners = published_skills()
+        self.assertEqual(len(owners), 10)
+        for owner in owners:
             domain = owner[len("unity-"):-len("-skill")]
             with self.subTest(domain=domain):
                 result = run_reader(domain)
@@ -72,12 +81,13 @@ class InstalledRoutingTests(unittest.TestCase):
                 self.assertIn("## Choose an operation", result.stdout)
                 self.assertNotIn("description:", result.stdout)
 
-    def test_codex_names_resolve_the_same_domain_menu(self):
-        plugin = json.loads((RELEASE / "plugin.json").read_text(encoding="utf-8"))["name"]
-        for owner in json.loads((RELEASE / "skills.json").read_text(encoding="utf-8")):
+    def test_plugin_qualified_names_resolve_the_same_domain_menu(self):
+        plugin = json.loads(MANIFEST.read_text(encoding="utf-8"))["name"]
+        self.assertEqual(plugin, reader.PLUGIN)
+        for owner in published_skills():
             domain = owner.removeprefix("unity-").removesuffix("-skill")
             expected = read_topic(domain, "#choose-an-operation")
-            for name in (owner, f"{plugin}:{owner}", f"${owner}", f"${plugin}:{owner}"):
+            for name in (owner, f"{plugin}:{owner}", f"/{owner}", f"/{plugin}:{owner}", f"${owner}", f"${plugin}:{owner}"):
                 with self.subTest(name=name):
                     self.assertEqual(read_topic(name, "#choose-an-operation"), expected)
 
@@ -208,17 +218,20 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertIn("shared library of Unity methods", contribution.stdout)
         self.assertIn("problem its current guidance leaves unresolved", contribution.stdout)
         self.assertIn("local debugging or testing", contribution.stdout)
-        self.assertIn("Use the contributor route whenever ownership is unverified", contribution.stdout)
+        self.assertIn("not the installed copy", contribution.stdout)
+        self.assertIn(".claude/skills/testing-skill/SKILL.md", contribution.stdout)
         reference_path = link.group(1).split("#", 1)[0]
-        owner_route = read_topic("code", reference_path + "#deliver-as-the-repository-owner")
-        self.assertIn("matches the upstream repository owner", owner_route)
-        self.assertIn("push it directly", owner_route)
-        self.assertIn("remote branch, and tracking ref", owner_route)
-        contributor_route = read_topic("code", reference_path + "#submit-as-a-contributor")
-        self.assertIn("fresh topic branch", contributor_route)
-        self.assertIn("your fork", contributor_route)
-        self.assertIn("open one PR", contributor_route)
-        for owner in json.loads((RELEASE / "skills.json").read_text(encoding="utf-8")):
+        local_route = read_topic("code", reference_path + "#commit-locally")
+        self.assertIn("no remote yet", local_route)
+        self.assertIn("unless the user explicitly asks", local_route)
+        shared_route = read_topic("code", reference_path + "#push-or-open-a-pr-on-request")
+        self.assertIn("explicitly asks", shared_route)
+        self.assertIn("push without force", shared_route)
+        self.assertIn("remote branch, and tracking ref", shared_route)
+        self.assertIn("fresh topic branch", shared_route)
+        self.assertIn("your fork", shared_route)
+        self.assertIn("open one PR", shared_route)
+        for owner in published_skills():
             domain = owner[len("unity-"):-len("-skill")]
             with self.subTest(domain=domain):
                 menu = read_topic(domain, "#choose-an-operation")
@@ -228,7 +241,7 @@ class InstalledRoutingTests(unittest.TestCase):
 
     def test_each_domain_reaches_the_same_performance_review(self):
         review = read_topic("performance", "#review-every-unity-task")
-        for owner in json.loads((RELEASE / "skills.json").read_text(encoding="utf-8")):
+        for owner in published_skills():
             domain = owner.removeprefix("unity-").removesuffix("-skill")
             if domain == "performance":
                 continue
@@ -301,19 +314,16 @@ class InstalledRoutingTests(unittest.TestCase):
                 for decision in decisions:
                     self.assertIn(decision, section)
 
-    def test_published_files_match_their_sources(self):
-        for owner in json.loads((RELEASE / "skills.json").read_text(encoding="utf-8")):
-            source = PROJECT / owner
-            published = PACK / owner
+    def test_plugin_skill_folders_hold_only_published_parts(self):
+        # The plugin tree is the single source; the installer omits tests/ and caches.
+        published = {"SKILL.md", "references", "scripts", "assets", "tests"}
+        for owner in published_skills():
+            folder = PACK / owner
             with self.subTest(owner=owner):
-                files = {
-                    file.relative_to(source) for file in source.rglob("*") if file.is_file()
-                    and file.relative_to(source).parts[0] in {"SKILL.md", "references", "scripts", "assets", "agents"}
-                    and "__pycache__" not in file.parts
-                }
-                self.assertEqual(files, {p.relative_to(published) for p in published.rglob("*") if p.is_file() and "__pycache__" not in p.parts})
-                for file in files:
-                    self.assertEqual((source / file).read_bytes(), (published / file).read_bytes(), str(file))
+                parts = {entry.name for entry in folder.iterdir() if entry.name not in {"__pycache__", ".DS_Store"}}
+                self.assertLessEqual(parts, published)
+                self.assertIn("SKILL.md", parts)
+                self.assertFalse((folder / "agents").exists())
 
     def test_every_published_markdown_fragment_resolves(self):
         for doc in PACK.glob("unity-*-skill/**/*.md"):
@@ -368,7 +378,7 @@ class InstalledRoutingTests(unittest.TestCase):
         self.assertEqual(outline.returncode, 0, outline.stderr)
         self.assertIn("(#world-sprite-scale)", outline.stdout)
         self.assertNotIn("350 visible pixels", outline.stdout)
-        for arguments in (("unknown",), ("other:unity-ui-skill",), ("qin-unity-skills:../unity-ui-skill",),
+        for arguments in (("unknown",), ("other:unity-ui-skill",), ("qin-claude-unity-skill:../unity-ui-skill",),
                           ("ui", "../../../README.md"), ("code", "scripts/read_topic.py"),
                           ("assets", "references/texture-intake.md#missing")):
             with self.subTest(arguments=arguments):

@@ -7,7 +7,7 @@ description: Select and maintain focused tests for the public Unity Skills, cata
 
 For a change to a Skill entry, exercise both catalog discovery and the selected operation link. A valid manifest can still point readers to the wrong procedure.
 
-Use the smallest maintained case that can establish the change. Launch tests through the [tagged Cache workspace](../../../unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use absolute source and runner paths when the working directory changes.
+Use the smallest maintained case that can establish the change. Launch tests through the [tagged Cache workspace](../../../plugin/skills/unity-code-skill/references/unity-cli.md#unity-cli-and-recording-output-locations). Use absolute source and runner paths when the working directory changes.
 
 ## Choose a test
 
@@ -22,16 +22,16 @@ Use the smallest maintained case that can establish the change. Launch tests thr
 
 ## Run focused checks
 
-Use a Python environment with PyYAML for the [Codex metadata](https://learn.chatgpt.com/docs/build-skills) checks. For a package change, prepare the [plugin mirror](../../../skills/ai-index/rules/repository.md) and run the catalog and routing suites from the tagged workspace. Substitute the absolute checkout path for `<repo>`. On Windows replace `python3` with `py -3`.
+The suites need only Python 3.9 or newer and its standard library; image cases skip without Pillow 10.1 or newer. `plugin/` is the installed payload, so a package change runs the catalog and routing suites against it directly from the tagged workspace (see the [repository rules](../../../skills/ai-index/rules/repository.md)). Substitute the absolute checkout path for `<repo>`. On Windows replace `python3` with `py -3`.
 
 ~~~text
-python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -p test_skill_catalog.py
-python3 -B -m unittest discover -s "<repo>/.agents/skills/testing-skill/tests" -p test_topic_routing.py
+python3 -B -m unittest discover -s "<repo>/.claude/skills/testing-skill/tests" -p test_skill_catalog.py
+python3 -B -m unittest discover -s "<repo>/.claude/skills/testing-skill/tests" -p test_topic_routing.py
 ~~~
 
-For another suite, select its filename with `-p`. The standalone C# checker uses `-s "<repo>/unity-code-skill/tests"`.
+For another suite, select its filename with `-p`, or use `-p "test_*.py"` for all of them. The standalone C# checker uses `-s "<repo>/plugin/skills/unity-code-skill/tests"`.
 
-Run the [Codex C# writing regression](references/codex-writing-regression.md) for Level 2 Skill-behavior verification. Its four independent prompts exercise frame admission, texture ownership, Job slots and a warmed filter against the existing Charge Pulse assertions.
+Run the [C# writing regression](references/csharp-writing-regression.md) for Level 2 Skill-behavior verification. Its four independent prompts exercise frame admission, texture ownership, Job slots and a warmed filter against the existing Charge Pulse assertions.
 
 For checker changes, run its CLI on representative source and a tracked diff. For package changes, read back the built or installed package. Run the native example for changes to its behavior or assets.
 
@@ -57,7 +57,7 @@ For checker changes, run its CLI on representative source and a tracked diff. Fo
 
 ## Run the texture optimizer
 
-Run `test_asset_audit.py` with Pillow 10.1 or newer. Use the [optimizer](../../../unity-game-assets-list-skill/references/texture-optimization.md) with a disposable Git-backed Unity 6 project and approved art. Include a 2048-square 8 × 8 sheet with independent cells and a non-sprite sRGB importer without mipmaps or NPOT scaling. Check the documented square burst, a second limiting axis and a covered camera slot that becomes visible on departure. Require independent import, exact GUID and metadata readback and the correct per-cell dimensions. Keep private art in the isolated run.
+Run `test_asset_audit.py` with Pillow 10.1 or newer. Use the [optimizer](../../../plugin/skills/unity-game-assets-list-skill/references/texture-optimization.md) with a disposable Git-backed Unity 6 project and approved art. Include a 2048-square 8 × 8 sheet with independent cells and a non-sprite sRGB importer without mipmaps or NPOT scaling. Check the documented square burst, a second limiting axis and a covered camera slot that becomes visible on departure. Require independent import, exact GUID and metadata readback and the correct per-cell dimensions. Keep private art in the isolated run.
 
 In the Android import replay on Unity 6000.7.0f1, the two source sheets totaled 6,350,907 bytes. At the 181-pixel peak the two 1536-square RGBA32 imports retained 192 pixels per cell. Using the two-level RGB error limit yielded 2,569,075 source bytes. These measurements describe the isolated inputs. Separately, the two saved game inventories counted 627 and 625 Main paths and a reduction of 4,722,233 source bytes including two retired fallbacks. Keep these comparisons separate.
 

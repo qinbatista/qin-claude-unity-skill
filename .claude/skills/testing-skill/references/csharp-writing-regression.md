@@ -1,18 +1,18 @@
-# Codex C# writing regression
+# C# writing regression
 
-Run these cases against the current Unity Skills and the saved Charge Pulse sample. Each independent Codex run supplies one method body. Existing native assertions score the resulting code.
+Run these cases against the current Unity Skills and the saved Charge Pulse sample. Each independent Claude Code run supplies one method body. Existing native assertions score the resulting code. Each run spends model usage, so start the suite only with the user's explicit authorization.
 
-Paste the following into Codex to replay the suite.
+Paste the following into Claude Code to replay the suite.
 
 ```text
-Run the four C# writing cases in .agents/skills/testing-skill/references/codex-writing-regression.md against this checkout. Use a fresh, independent Codex execution for each prompt and the current Unity Code and Unity Testing guidance. Apply only the generated method bodies in an isolated Charge Pulse copy. Run its existing native Unity assertions and report per-case results, the model when exposed, the Skill revision and the runtime. Preserve prompts and maintained source. Finish through the project's Cache lifecycle.
+Run the four C# writing cases in .claude/skills/testing-skill/references/csharp-writing-regression.md against this checkout. Use a fresh, independent non-interactive Claude Code execution for each prompt and the current Unity Code and Unity Testing guidance. Apply only the generated method bodies in an isolated Charge Pulse copy. Run its existing native Unity assertions and report per-case results, the model when exposed, the Skill revision and the runtime. Preserve prompts and maintained source. Finish through the project's Cache lifecycle.
 ```
 
 ## Replay
 
-1. Resolve the intended Skill revision and its linked C# lifecycle, ownership, Jobs and allocation guidance. Allocate a registered project Cache run, then copy the sample's saved `Assets`, `Packages` and `ProjectSettings` into it. Keep Unity's scratch, output, logs and Codex responses in that run. Keep the original source and test assertions with their owners. Check the [native IPC path budget](../../../../unity-testing-skill/references/runtime-and-artifact-evidence.md#macos-batch-startup) before launch.
-2. For each case, give a fresh Codex execution the versioned prompt, the candidate Unity Code entry and applicable references, and the required API context. Withhold existing method bodies and test assertions from its input. Use `codex exec` with `--ephemeral --sandbox read-only` and capture a JSON object containing a single `body` string with C# statements, without the enclosing method braces. Check that the response changes only the listed method before applying it to the copy.
-3. Run the [Charge Pulse native suite](../../../../examples/charge-pulse/CASEBOOK.md#run-the-cases) through the standalone CLI gate. Check the NUnit XML for each named assertion and inspect compiler or runtime failures before judging a case. Keep input Skill bytes and model/runtime identity comparable when testing two revisions. A new trial gets a fresh Codex execution and a fresh sample copy.
+1. Resolve the intended Skill revision and its linked C# lifecycle, ownership, Jobs and allocation guidance. Allocate a registered project Cache run, then copy the sample's saved `Assets`, `Packages` and `ProjectSettings` into it. Keep Unity's scratch, output, logs and model responses in that run. Keep the original source and test assertions with their owners. Check the [native IPC path budget](../../../../plugin/skills/unity-testing-skill/references/runtime-and-artifact-evidence.md#macos-batch-startup) before launch.
+2. For each case, give a fresh Claude Code execution the versioned prompt, the candidate Unity Code entry and applicable references, and the required API context. Withhold existing method bodies and test assertions from its input. Use `claude -p` with `--output-format json`, `--no-session-persistence` and only read-only tools (`--tools "Read,Grep,Glob"`), and capture a JSON object containing a single `body` string with C# statements, without the enclosing method braces. Check that the response changes only the listed method before applying it to the copy.
+3. Run the [Charge Pulse native suite](../../../../examples/charge-pulse/CASEBOOK.md#run-the-cases) through the standalone CLI gate. Check the NUnit XML for each named assertion and inspect compiler or runtime failures before judging a case. Keep input Skill bytes and model/runtime identity comparable when testing two revisions. A new trial gets a fresh Claude Code execution and a fresh sample copy.
 4. Mark generated code that fails compilation or a named assertion as a failed case. Report CLI, license, package or model-access failures at their actual boundary. Release the task copy and outputs after reporting the verified result. Gameplay or device acceptance uses its own cases.
 
 ## frame-admission

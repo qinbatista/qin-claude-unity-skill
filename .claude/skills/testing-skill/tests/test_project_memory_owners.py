@@ -10,7 +10,7 @@ PROJECT = Path(__file__).resolve().parents[4]
 
 class ProjectMemoryOwnerTests(unittest.TestCase):
     def test_legacy_roots_keep_their_canonical_owners(self):
-        catalog = PROJECT / "unity-code-skill/assets/project-memory-owners.json"
+        catalog = PROJECT / "plugin/skills/unity-code-skill/assets/project-memory-owners.json"
         data = json.loads(catalog.read_text(encoding="utf-8"))
         self.assertEqual(data["schema_version"], 1)
         roots = dict(data["document_roots"])

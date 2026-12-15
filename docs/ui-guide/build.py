@@ -1,8 +1,8 @@
 """Render the public UI guide from the Markdown installed with the Unity Skill."""
 
 import argparse
-import os
 import shutil
+import subprocess
 from html import escape
 from pathlib import Path
 from string import Template
@@ -15,7 +15,7 @@ from markdown.treeprocessors import Treeprocessor
 
 THEME = Path(__file__).resolve().parent
 ROOT = THEME.parents[1]
-SKILL = ROOT / "unity-ui-skill"
+SKILL = ROOT / "plugin/skills/unity-ui-skill"
 RECORD = SKILL / "references/screen-adaptation-record.md"
 CASEBOOK = SKILL / "references/gold-panner.md"
 PAGES = {
@@ -26,10 +26,12 @@ PAGES = {
 
 
 class GuideMarkup(Treeprocessor):
-    def __init__(self, renderer, source, revision):
+    def __init__(self, renderer, source, revision, repo_url=None):
         super().__init__(renderer)
         self.source = source
-        self.repo_url = f"https://github.com/qinbatista/qin-unity-skills/blob/{quote(revision, safe='')}/"
+        # Links to repository files that are not guide pages go to a public file view when one is
+        # configured, for example "https://host/owner/repo/blob/{revision}/"; otherwise to the local checkout.
+        self.repo_url = repo_url.replace("{revision}", quote(revision, safe="")) if repo_url else None
 
     def run(self, root):
         for link in root.iter("a"):
@@ -40,7 +42,10 @@ class GuideMarkup(Treeprocessor):
             relative = target.relative_to(ROOT).as_posix()
             if not target.is_file():
                 raise ValueError(f"Missing guide link in {self.source.name}: {url.path}")
-            href = PAGES[target][0] if target in PAGES else self.repo_url + quote(relative)
+            if target in PAGES:
+                href = PAGES[target][0]
+            else:
+                href = self.repo_url + quote(relative) if self.repo_url else target.as_uri()
             link.set("href", urlunsplit(("", "", href, url.query, url.fragment)))
 
         for table in root.iter("table"):
@@ -56,13 +61,13 @@ class GuideMarkup(Treeprocessor):
             root.insert(list(root).index(introduction) + 1, ElementTree.parse(THEME / "duo-poses.html").getroot())
 
 
-def build(output, revision):
+def build(output, revision, repo_url=None):
     output.mkdir(parents=True, exist_ok=True)
     theme = Template((THEME / "page.html").read_text(encoding="utf-8"))
     for source in PAGES:
         filename = PAGES[source][0]
         renderer = Markdown(extensions=["tables", "toc"], extension_configs={"toc": {"toc_depth": "2-2"}})
-        renderer.treeprocessors.register(GuideMarkup(renderer, source, revision), "guide", 4)
+        renderer.treeprocessors.register(GuideMarkup(renderer, source, revision, repo_url), "guide", 4)
         markdown = source.read_text(encoding="utf-8")
         title = escape(markdown.splitlines()[0].removeprefix("# "))
         body = renderer.convert(markdown)
@@ -77,9 +82,21 @@ def build(output, revision):
     shutil.copyfile(THEME / "guide.css", output / "guide.css")
 
 
+def checkout_revision():
+    """Name the local commit the pages were rendered from."""
+    try:
+        result = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return "local"
+    return result.stdout.strip() if result.returncode == 0 and result.stdout.strip() else "local"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="Destination for the static Pages artifact")
-    parser.add_argument("--revision", default=os.environ.get("GITHUB_SHA", "master"))
+    parser.add_argument("output", type=Path, help="Destination directory for the static site")
+    parser.add_argument("--revision", help="Source revision shown on the pages; defaults to the checkout's HEAD")
+    parser.add_argument("--repo-url", help="Base URL for links to non-page repository files; may contain {revision}. "
+                                           "Without it those links open the local checkout.")
     args = parser.parse_args()
-    build(args.output, args.revision)
+    build(args.output, args.revision or checkout_revision(), args.repo_url)

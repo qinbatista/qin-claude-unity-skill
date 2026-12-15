@@ -10,9 +10,9 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS = ROOT / "unity-effects-skill/scripts"
+SCRIPTS = ROOT / "plugin/skills/unity-effects-skill/scripts"
 sys.path.insert(0, str(SCRIPTS))
-sys.path.insert(0, str(ROOT / "unity-code-skill/scripts"))
+sys.path.insert(0, str(ROOT / "plugin/skills/unity-code-skill/scripts"))
 import fluid_mixer
 from hidden_process import hidden_process_options
 
@@ -62,7 +62,7 @@ class WaterTemplateLibraryTests(unittest.TestCase):
                         self.assertEqual(result["clock"]["frames"], subject["frames"])
                         self.assertEqual(result["clock"]["resolution"], [subject["width"], subject["height"]])
                         self.assertEqual(result["clock"]["fps"], 30)
-                        fixture = ROOT / "unity-effects-skill" / result["fixture"]
+                        fixture = SCRIPTS.parent / result["fixture"]
                         self.assertIn("IEnumerator " + result["method"] + "(", fixture.read_text())
                         self.assertTrue(result["sceneEvents"])
                         paths = [Path(asset) for asset in result["prefabs"]]

@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "unity-code-skill" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "plugin" / "skills" / "unity-code-skill" / "scripts"))
 from hidden_process import hidden_process_options
 
 

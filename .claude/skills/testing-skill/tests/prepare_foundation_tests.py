@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[4]
-PACK = PROJECT / "plugins/qin-unity-skills/skills/unity-code-skill"
+PACK = PROJECT / "plugin/skills/unity-code-skill"
 sys.path.insert(0, str(PACK / "scripts"))
 
 from read_topic import read_topic

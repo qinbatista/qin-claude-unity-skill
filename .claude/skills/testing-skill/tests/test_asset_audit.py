@@ -16,10 +16,13 @@ from urllib.parse import urlsplit
 import unittest
 from unittest.mock import patch
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError as error:  # The image scripts under test import Pillow at module level.
+    raise unittest.SkipTest(f"Requires Pillow 10.1 or newer for the image scripts ({error})") from None
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRIPTS = ROOT / "unity-game-assets-list-skill/scripts"
+SCRIPTS = ROOT / "plugin/skills/unity-game-assets-list-skill/scripts"
 sys.path.insert(0, str(SCRIPTS))
 import audit_assets as audit
 import asset_routes

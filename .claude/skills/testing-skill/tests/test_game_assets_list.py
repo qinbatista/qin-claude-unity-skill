@@ -16,10 +16,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError as error:  # The image scripts under test import Pillow at module level.
+    raise unittest.SkipTest(f"Requires Pillow 10.1 or newer for the image scripts ({error})") from None
 
 PROJECT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(PROJECT / "unity-game-assets-list-skill/scripts"))
+SCRIPTS = PROJECT / "plugin/skills/unity-game-assets-list-skill/scripts"
+sys.path.insert(0, str(SCRIPTS))
 from artwork_sources import bind_styles, photoshop_exports
 from audit_package import duplicate_textures, main as audit_main, mb
 from asset_groups import game_asset_list, sdk_sample
@@ -128,7 +132,7 @@ class GameAssetsListTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for the browser ZIP reader")
     def test_browser_zip_directory_reconciles_to_archive_and_rejects_wrong_manifests(self):
-        reader = PROJECT / "unity-game-assets-list-skill/assets/package-members.js"
+        reader = SCRIPTS.parent / "assets/package-members.js"
         with zipfile.ZipFile(self.package, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("BundleConfig.pb", b"config")
             archive.writestr("base/manifest/AndroidManifest.xml", b"manifest")
@@ -418,7 +422,7 @@ const file = Object.assign(new Blob([bytes]), {name:"game.aab"});
         self.assertEqual(partial["members"][0]["path"], prefix + ".split1")
 
     def test_embedded_gallery_binds_its_verified_companion_scripts(self):
-        path = PROJECT / "unity-game-assets-list-skill/scripts"
+        path = SCRIPTS
         scripts = self.workspace / "scripts"
         scripts.mkdir()
         for file in ("gallery.py", "asset_groups.py", "payload_sizes.py"):

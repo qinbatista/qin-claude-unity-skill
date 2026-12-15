@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "plugins/qin-unity-skills/skills/unity-performance-skill/scripts"
+SCRIPTS = Path(__file__).resolve().parents[2] / "plugin/skills/unity-performance-skill/scripts"
 sys.path.insert(0, str(SCRIPTS))
 from replay_image_optimization import main
 

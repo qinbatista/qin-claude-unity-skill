@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[4]
-SCRIPTS = REPO / "unity-effects-skill/scripts"
+SCRIPTS = REPO / "plugin/skills/unity-effects-skill/scripts"
 sys.path.insert(0,str(SCRIPTS))
 import fluid_mixer
 from compose_water import compose
@@ -103,7 +103,7 @@ class FluidInstallTests(unittest.TestCase):
     def test_recipe_guide_authors_each_native_capture(self):
         template = "Assets/Effects/Water"
         fluid_mixer.install(self.project, template)
-        installed = REPO / "plugins/qin-unity-skills/skills/unity-effects-skill"
+        installed = SCRIPTS.parent
         guide = (installed / "references/water-recipes-2d.md").read_text(encoding="utf-8")
         rows = re.findall(r"^\| (\w+) \| (`[^|]+) \| (.+) \|$", guide, re.MULTILINE)
         expected = {*FORMS, *CHANNELS, *INLETS, *(item[1] for item in APPLICATIONS.values())}

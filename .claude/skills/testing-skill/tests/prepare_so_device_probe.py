@@ -57,7 +57,7 @@ def prepare(run, pack, settings):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--pack", type=Path, required=True, help="Installed pack directory containing unity-code-skill")
+    parser.add_argument("--pack", type=Path, required=True, help="Installed Skills directory containing unity-code-skill, for example <claude home>/skills/qin-claude-unity-skill/skills")
     parser.add_argument("--settings", type=Path, required=True, help="Private task-owned JSON service configuration")
     arguments = parser.parse_args()
     prepare(arguments.run, arguments.pack, arguments.settings)

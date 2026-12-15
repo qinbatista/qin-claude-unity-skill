@@ -1,6 +1,7 @@
 import json
 import os
 import plistlib
+import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -63,6 +64,7 @@ class EvidenceCases(unittest.TestCase):
         with self.assertRaises(ValueError):
             grant_pending_order(ledger, "fixture-order", 12, confirm)
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "requires ffmpeg and ffprobe on PATH")
     def test_animation_07_gif_clock_and_horizontal_pair_are_decoded(self):
         for index, colors in enumerate(("255 0 0 0 0 0", "0 0 0 0 255 0", "0 0 255 0 0 0")):
             (self.folder / f"frame-{index}.ppm").write_text(f"P3\n2 1\n255\n{colors}\n", encoding="ascii")

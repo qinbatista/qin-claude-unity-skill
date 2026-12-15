@@ -77,11 +77,11 @@ The controller action measured 111.86 × 48.14 panel units on the Duo and 111.98
 
 ## Reproduce the native matrix
 
-Use a task-owned Charge Pulse project copy, Unity 6000.6.7f1, and a graphics device. The Python verifier uses Pillow. The gallery uses Pillow 10.1 or later for its default font, or accepts a TrueType file with `--font`. Follow the [sample runner setup](README.md#run-the-focused-tests). Create an empty `<run>/frames` directory and set `CHARGE_PULSE_EVIDENCE` to that path. The fixture writes native PNGs there. Run all methods with the same source and pass the resulting NUnit XML and frame directory to the [matrix verifier](../../.agents/skills/testing-skill/tests/verify_ui_case_matrix.py).
+Use a task-owned Charge Pulse project copy, Unity 6000.6.7f1, and a graphics device. The Python verifier uses Pillow. The gallery uses Pillow 10.1 or later for its default font, or accepts a TrueType file with `--font`. Follow the [sample runner setup](README.md#run-the-focused-tests). Create an empty `<run>/frames` directory and set `CHARGE_PULSE_EVIDENCE` to that path. The fixture writes native PNGs there. Run all methods with the same source and pass the resulting NUnit XML and frame directory to the [matrix verifier](../../.claude/skills/testing-skill/tests/verify_ui_case_matrix.py).
 
 ```text
-python3 -B unity-code-skill/scripts/unity_cli_daily.py test "<task-project>" --non-interactive --no-pager --mode EditMode --filter ResponsiveLayoutCases --output "<run>/result.xml" -- -logFile "<run>/unity.log"
-python3 -B .agents/skills/testing-skill/tests/verify_ui_case_matrix.py --results "<run>/result.xml" --frames "<run>/frames" --gallery "<run>/ui-device-gallery.jpg"
+python3 -B plugin/skills/unity-code-skill/scripts/unity_cli_daily.py test "<task-project>" --non-interactive --no-pager --mode EditMode --filter ResponsiveLayoutCases --output "<run>/result.xml" -- -logFile "<run>/unity.log"
+python3 -B .claude/skills/testing-skill/tests/verify_ui_case_matrix.py --results "<run>/result.xml" --frames "<run>/frames" --gallery "<run>/ui-device-gallery.jpg"
 ```
 
 The verifier requires a passing native method and each named, decodable frame at its declared size. It also checks the alternate-state images and Canvas comparisons. A skipped coroutine or a partially rendered screen fails the inventory even if the test runner reports success.

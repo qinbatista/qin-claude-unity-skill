@@ -15,8 +15,9 @@ from xml.etree import ElementTree
 
 TESTS = Path(__file__).resolve().parent
 ROOT = TESTS.parents[3]
-SKILL = ROOT / "unity-effects-skill"
-sys.path.insert(0, str(ROOT / "unity-performance-skill/scripts"))
+SKILLS = ROOT / "plugin/skills"
+SKILL = SKILLS / "unity-effects-skill"
+sys.path.insert(0, str(SKILLS / "unity-performance-skill/scripts"))
 from replay_cases import make_workspace, native_temp
 from hidden_process import hidden_process_options
 from sprite_lit_tint_contract import inspect_graph
@@ -160,7 +161,7 @@ def main():
     parser.add_argument("--urp-package", type=Path, required=True, help="Installed URP 17.6.0 package directory")
     parser.add_argument("--workers", type=int, choices=(1, 2), default=1, help="Maximum simultaneous cold imports")
     parser.add_argument("--editor", type=Path, help="Explicit Unity Editor path; otherwise resolve the pinned version via Unity CLI")
-    parser.add_argument("--unity-policy", type=Path, default=ROOT / "unity-code-skill/scripts/unity_cli_daily.py")
+    parser.add_argument("--unity-policy", type=Path, default=SKILLS / "unity-code-skill/scripts/unity_cli_daily.py")
     args = parser.parse_args()
     args.urp_package = args.urp_package.resolve(strict=True)
     urp_manifest = json.loads((args.urp_package / "package.json").read_text(encoding="utf-8"))

@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 PROJECT = Path(__file__).resolve().parents[4]
-PACK = PROJECT / "plugins" / "qin-unity-skills" / "skills" / "unity-performance-skill"
+PACK = PROJECT / "plugin" / "skills" / "unity-performance-skill"
 INSTALLER = PACK / "scripts" / "ensure_mobile_frame_pacing.py"
 PACKAGE_NAME = "com.qin.mobile-frame-pacing"
 

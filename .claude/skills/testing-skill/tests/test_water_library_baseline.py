@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "unity-effects-skill/scripts"))
+sys.path.insert(0, str(ROOT / "plugin/skills/unity-effects-skill/scripts"))
 import verify_water_library as verify
 import water_templates
 
