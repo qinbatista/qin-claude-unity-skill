@@ -1,0 +1,3 @@
+# Cache ownership
+
+At each new task start, [review outstanding Unity receipts](../../../plugin/skills/unity-code-skill/references/unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) before Workflow's current-project checkpoint. Run the checkpoint again at finish, then refresh Management's ignored `current.json` snapshot. Temporary plans, test fixtures, and candidate package copies use a registered `Cache/temp-*` run from the first write. After verified delivery, release the run and confirm removal. Preserve active consumers and exact recorded recovery inputs. Source and maintained tests stay versioned outside Cache.

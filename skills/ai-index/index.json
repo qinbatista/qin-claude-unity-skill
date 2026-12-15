@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "rules": {
+    "repository": "skills/ai-index/rules/repository.md",
+    "structure": "skills/ai-index/rules/structure.md",
+    "verification": "skills/ai-index/rules/verification.md"
+  },
+  "modules": [
+    {
+      "id": "unity-code",
+      "summary": "Pack task menu, server data ownership, ScriptableObject storage, Singleton, C# checks, Jobs, resource lifetimes, SDK integration and the daily CLI launcher",
+      "document": "skills/ai-index/modules/unity-code.md",
+      "sources": [
+        "plugin/skills/unity-code-skill"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "register-singleton",
+          "file": "plugin/skills/unity-code-skill/assets/Singleton.cs",
+          "symbol": "Singleton<T>.Awake",
+          "anchor": "public virtual void Awake()",
+          "summary": "Register the first scene component for each concrete type and retire a duplicate host."
+        },
+        {
+          "id": "open-so-storage",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/SODataController.cs",
+          "symbol": "SODataController.OpenAsync",
+          "anchor": "public Task OpenAsync(string slot, ISODataKeyStore provider = null, CancellationToken cancellation = default, ISODataFileStore fileProvider = null)",
+          "summary": "Begin asynchronous loading, retain current fields and stage writes until the selected channel is ready."
+        },
+        {
+          "id": "write-so-property",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/SODataController.cs",
+          "symbol": "SODataController.Write",
+          "anchor": "protected void Write<T>(ref T field, T value, [CallerMemberName] string key = null)",
+          "summary": "Route the property setter to the active mode."
+        },
+        {
+          "id": "send-online-property",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Modes/SODirectAccessOnlineMode.cs",
+          "symbol": "SODirectAccessOnlineMode.SendAsync",
+          "anchor": "private async Task SendAsync(SOStoredField field, Entry entry)",
+          "summary": "Coalesce unsent field state and reconcile the asynchronous conditional write acknowledgement."
+        },
+        {
+          "id": "receive-online-property",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Modes/SODirectAccessOnlineMode.cs",
+          "symbol": "SODirectAccessOnlineMode.Receive",
+          "anchor": "protected void Receive(SOStoredField field, SODataRecord record, bool notify)",
+          "summary": "Accept the remote revision and notify gameplay only when the visible payload changes."
+        },
+        {
+          "id": "run-pickup-walkthrough",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Examples/Pickups/Editor/SOPickupWalkthrough.cs",
+          "symbol": "SOPickupWalkthrough.Run",
+          "anchor": "private static async void Run()",
+          "summary": "Run the Editor menu to observe pickup assignment, a delayed reply, duplicate suppression and a fresh read."
+        },
+        {
+          "id": "currency-property",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Examples/SOCurrencyData.cs",
+          "symbol": "SOCurrencyData.Coins",
+          "anchor": "public int Coins { get => Read(ref _coins); set => Write(ref _coins, value); }",
+          "summary": "Read and assign the persistent coins field."
+        },
+        {
+          "id": "save-local-data",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Modes/SOLocalFileMode.cs",
+          "symbol": "SOLocalFileMode.Save",
+          "anchor": "protected override void Save(SOStoredField field, string wire)",
+          "summary": "Track the latest dirty field for the shared five-minute LocalFile checkpoint."
+        },
+        {
+          "id": "commit-local-snapshot",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Modes/SOLocalFileMode.cs",
+          "symbol": "SOLocalFileMode.CommitPendingAsync",
+          "anchor": "private async Task CommitPendingAsync()",
+          "summary": "Commit the dirty snapshot on a worker and publish the accepted visible fields and one file receipt."
+        },
+        {
+          "id": "load-local-data",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Modes/SOLocalFileMode.cs",
+          "symbol": "SOLocalFileMode.OpenAsync",
+          "anchor": "internal override async Task OpenAsync(CancellationToken token)",
+          "summary": "Read and decode the stored snapshot on a worker while preserving newer memory edits."
+        },
+        {
+          "id": "read-installed-topic",
+          "file": "plugin/skills/unity-code-skill/scripts/read_topic.py",
+          "symbol": "read_topic",
+          "anchor": "def read_topic(domain, address):",
+          "summary": "Resolve a short domain, grouped Skill name or plugin name to the same menu or reference section with enclosing instructions."
+        },
+        {
+          "id": "unity-cli-daily-check",
+          "file": "plugin/skills/unity-code-skill/scripts/unity_cli_daily.py",
+          "symbol": "check_update",
+          "anchor": "def check_update(executable, environment, state_path):",
+          "summary": "Serialize daily update checks for an installed Unity CLI and share the successful date with YoFaAssets."
+        },
+        {
+          "id": "unity-task-workspace",
+          "file": "plugin/skills/unity-code-skill/scripts/unity_task_workspace.py",
+          "symbol": "execute",
+          "anchor": "def execute(project, run, command, native_ipc):",
+          "summary": "Run the selected Unity tool inside its tagged Cache workspace with task-local temporary storage and UPM cache."
+        },
+        {
+          "id": "csharp-violations",
+          "file": "plugin/skills/unity-code-skill/scripts/csharp_rule_guard.py",
+          "symbol": "csharp_violations",
+          "anchor": "def csharp_violations(text):",
+          "summary": "Identify C# direct-code findings while distinguishing wildcard arms, overloads and other receivers."
+        },
+        {
+          "id": "git-added-lines",
+          "file": "plugin/skills/unity-code-skill/scripts/qin_rule_guard_common.py",
+          "symbol": "git_added_lines",
+          "anchor": "def git_added_lines(path, reference):",
+          "summary": "Read added Git lines with the runtime mirror of the shared Python and C# guard."
+        },
+        {
+          "id": "verify-csharp-rules",
+          "file": "plugin/skills/unity-code-skill/tests/test_csharp_rule_guard.py",
+          "symbol": "CSharpRuleGuardTests.test_unity_csharp_rejects_named_pitfalls",
+          "anchor": "def test_unity_csharp_rejects_named_pitfalls(self):",
+          "summary": "Exercise the C# discard, recursion, forwarding, type and layout findings."
+        },
+        {
+          "id": "sync-local-file-online",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Modes/SOLocalFileOnlineMode.cs",
+          "symbol": "SOLocalFileOnlineMode.SynchronizeAsync",
+          "anchor": "private async Task SynchronizeAsync(bool refresh)",
+          "summary": "Restore a newer clean snapshot or upload the locally committed file and persist its remote acknowledgement."
+        },
+        {
+          "id": "write-unity-file",
+          "file": "plugin/skills/unity-code-skill/assets/script/SODataController/Proviers/UnityCloudSaveFileStore.cs",
+          "symbol": "UnityCloudSaveFileStore.WriteAsync",
+          "anchor": "public async Task<SODataFileRecord> WriteAsync(string scope, byte[] content, string expectedRevision, CancellationToken cancellation)",
+          "summary": "Upload immutable bytes and conditionally publish their head, recovering unknown receipts and cleaning replaced blobs."
+        }
+      ]
+    },
+    {
+      "id": "unity-assets",
+      "summary": "Asset placement, GUID-preserving moves, replacement and deletion, world scale, import caps, tiled ground and adjustable trunks",
+      "document": "skills/ai-index/modules/unity-assets.md",
+      "sources": [
+        "plugin/skills/unity-assets-skill",
+        "examples/image-optimization"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "configure-repeat-sprite-import",
+          "file": "plugin/skills/unity-assets-skill/assets/Editor/WorldRepeatSprite.cs",
+          "symbol": "WorldRepeatSprite.ConfigureForDisplay",
+          "anchor": "public static bool ConfigureForDisplay(string assetPath, string platform,",
+          "summary": "Derive a cap from the full canvas and its largest projected extent, then configure a rendering-only Single Sprite in an isolated import trial."
+        }
+      ]
+    },
+    {
+      "id": "game-assets-list",
+      "summary": "Game-local scene gallery, source audits, build inputs, shipped Unity assets, Addressables and exact archive byte accounting",
+      "document": "skills/ai-index/modules/game-assets-list.md",
+      "sources": [
+        "plugin/skills/unity-game-assets-list-skill"
+      ],
+      "dependencies": [
+        {
+          "module": "unity-assets",
+          "reason": "The receiving game owns source imagery and importer decisions."
+        }
+      ],
+      "code_targets": [
+        {
+          "id": "review-project",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/review_project.py",
+          "symbol": "main",
+          "anchor": "def main(argv=None):",
+          "summary": "Open a local Unity scene website, reuse a matching game Cache and renew the server lifetime while the page is active."
+        },
+        {
+          "id": "verify-native-pixels",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/optimize_textures.py",
+          "symbol": "verify_native",
+          "anchor": "def verify_native(project, report, probe, before=None):",
+          "summary": "Compare selected current PNG canvases to native RGBA32 imports and optionally to a pre-change probe."
+        },
+        {
+          "id": "review-player",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/review_project.py",
+          "symbol": "review_player",
+          "anchor": "def review_player(args, report, local=None):",
+          "summary": "Bind matching Player scene evidence to the local review while preserving the source inventory."
+        },
+        {
+          "id": "texture-review",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/texture_review.py",
+          "symbol": "analyze",
+          "anchor": "def analyze(report, evidence=None, *, graph_ready=False):",
+          "summary": "Group matching image sources, expose reference hints and bind game-reviewed zoom and replacement evidence to a current scan."
+        },
+        {
+          "id": "render-source-review",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "write_review",
+          "anchor": "def write_review(report, output, *, title, language, player=None):",
+          "summary": "Bind matching previews to the scene gallery and keep full source findings in the separate audit files."
+        },
+        {
+          "id": "open-project-website",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/player_gallery.py",
+          "symbol": "write_site",
+          "anchor": "def write_site(report, output, *, project=None, title=None, language=\"en\", testflight=None, project_id=None,",
+          "summary": "Generate an offline website from a Unity inventory, matching source previews and an optional upload receipt."
+        },
+        {
+          "id": "build-and-review",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/review_package.py",
+          "symbol": "build_package",
+          "anchor": "def build_package(args, project, work, package):",
+          "summary": "Build to a fresh path and validate the requested artifact before inspecting its contents."
+        },
+        {
+          "id": "inspect-packed-objects",
+          "file": "plugin/skills/unity-game-assets-list-skill/scripts/inventory.py",
+          "symbol": "scan",
+          "anchor": "def scan(package, out):",
+          "summary": "Enumerate the selected physical archive, read its serialized objects and reconcile package coverage."
+        }
+      ]
+    },
+    {
+      "id": "unity-ui",
+      "summary": "Unity UI Toolkit per-screen adaptation records, portrait-to-landscape and Gold Panner cases, input, localization and iPhone Duo device diagnosis",
+      "document": "skills/ai-index/modules/unity-ui.md",
+      "sources": [
+        "plugin/skills/unity-ui-skill",
+        "plugin/skills/unity-iphone-duo-skill"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "unity-animation",
+      "summary": "Ground-relative gait speed, step counts, planted feet and jitter checks, Clip and Animator playback, rig reuse and Spine transfer",
+      "document": "skills/ai-index/modules/unity-animation.md",
+      "sources": [
+        "plugin/skills/unity-animation-skill",
+        "examples/charge-pulse/Assets/Editor/Tests/AnimationCases.cs",
+        "examples/charge-pulse/Assets/Editor/Tests/GroundTravelCases.cs",
+        "examples/charge-pulse/Assets/Editor/Tests/GroundContactCases.cs",
+        "examples/charge-pulse/Assets/Editor/Tests/VirtualWalker.cs",
+        "examples/charge-pulse/Assets/Editor/Tests/GaitCamera.cs"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "grounded-gait-acceptance",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/GroundTravelCases.cs",
+          "symbol": "GroundTravelCases.RenderedWalkAndRunKeepTheirFootprintsAtFullAndHalfSpeed",
+          "anchor": "public IEnumerator RenderedWalkAndRunKeepTheirFootprintsAtFullAndHalfSpeed()",
+          "summary": "Replay native walk and run clips and measure visible footfalls, footprint drift, flight and the half-speed comparison."
+        }
+      ]
+    },
+    {
+      "id": "unity-effects",
+      "summary": "Single-graph particle authoring and three-receiver comparison, Unity shaders, 34 water composer profiles, 37 native subjects, parameter limits and an offline comparison gallery, gameplay camera adapters, animated materials and native replay",
+      "document": "skills/ai-index/modules/unity-effects.md",
+      "sources": [
+        "plugin/skills/unity-effects-skill",
+        "examples/fluid-mixer",
+        "examples/flow-sky-2d",
+        "examples/particle-graphs",
+        "examples/sprite-lit-tint"
+      ],
+      "dependencies": [
+        {
+          "module": "unity-code",
+          "reason": "The fluid replay uses the installed Unity CLI launcher for both blank receivers."
+        }
+      ],
+      "code_targets": [
+        {
+          "id": "author-particle-graph",
+          "file": "plugin/skills/unity-effects-skill/scripts/particle-graph-trials/QinParticleGraphAuthor.cs",
+          "symbol": "QinParticleGraphAuthor.Create",
+          "anchor": "public static void Create(string subject, int trial = 2)",
+          "summary": "Create the selected editable graph, its grouped systems and particle mask in a configured Unity receiver."
+        },
+        {
+          "id": "compare-particle-graphs",
+          "file": "plugin/skills/unity-effects-skill/scripts/particle_graph_checks.py",
+          "symbol": "compare",
+          "anchor": "def compare(roots):",
+          "summary": "Verify the gesture, live input response, population, independent identities and shader bindings across all five recreated graphs."
+        },
+        {
+          "id": "generate-sprite-lit-tint",
+          "file": "plugin/skills/unity-effects-skill/scripts/create_sprite_lit_tint.py",
+          "symbol": "build_graph",
+          "anchor": "def build_graph(package):",
+          "summary": "Author the minimal HDR tint shader with stable local IDs from the receiver’s native URP Sprite Lit template."
+        },
+        {
+          "id": "advance-flow-sky-subject",
+          "file": "plugin/skills/unity-effects-skill/assets/FlowSky2D/FlowSky2DPlayer.cs",
+          "symbol": "Advance",
+          "anchor": "public void Advance(float seconds)",
+          "summary": "Drive the ambient phase, single cast, interruptible drain and renderer recycling on one world-space instance."
+        },
+        {
+          "id": "install-fluid-mixer",
+          "file": "plugin/skills/unity-effects-skill/scripts/fluid_mixer.py",
+          "symbol": "install",
+          "anchor": "def install(project, relative=DEFAULT, upgrade=False):",
+          "summary": "Install the editable fluid package, or upgrade a verified prior installation at the same Assets path while preserving game-owned identities."
+        },
+        {
+          "id": "sweep-water-authoring",
+          "file": "plugin/skills/unity-effects-skill/scripts/sweep_water.py",
+          "symbol": "sweep",
+          "anchor": "def sweep(work):",
+          "summary": "Enumerate the authoring limits of each profile, validate saved fields and GUIDs, and reject incompatible schedules."
+        },
+        {
+          "id": "review-water-controls",
+          "file": "plugin/skills/unity-effects-skill/scripts/water_gallery.py",
+          "symbol": "write_gallery",
+          "anchor": "def write_gallery(work, report):",
+          "summary": "Build an offline player of native recordings and matched-clock physical comparisons."
+        },
+        {
+          "id": "export-verified-water-subjects",
+          "file": "plugin/skills/unity-effects-skill/scripts/fluid_preview.py",
+          "symbol": "export_subject_videos",
+          "anchor": "def export_subject_videos(work, report):",
+          "summary": "Encode each accepted water capture at native framing and frame rate, and return its receipt path."
+        },
+        {
+          "id": "verify-water-cast-reuse",
+          "file": "plugin/skills/unity-effects-skill/scripts/fluid-replay/QinWaterReuseReplay.cs",
+          "symbol": "ReuseRockImpact",
+          "anchor": "public IEnumerator ReuseRockImpact()",
+          "summary": "Compare solver resource lifetimes and GPU state on repeated and overlapping RockImpact casts."
+        },
+        {
+          "id": "compare-fluid-receivers",
+          "file": "plugin/skills/unity-effects-skill/scripts/fluid_replay_checks.py",
+          "symbol": "review",
+          "anchor": "def review(work):",
+          "summary": "Compare native images and GPU states for seven recipes and verify their physical controls."
+        }
+      ]
+    },
+    {
+      "id": "unity-testing",
+      "summary": "Scoped native Unity test, build, device and provider evidence",
+      "document": "skills/ai-index/modules/unity-testing.md",
+      "sources": [
+        "plugin/skills/unity-testing-skill",
+        ".claude/skills/testing-skill"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "prepare-so-device",
+          "file": ".claude/skills/testing-skill/tests/prepare_so_device_probe.py",
+          "symbol": "prepare",
+          "anchor": "def prepare(run, pack, settings):",
+          "summary": "Copy the installed SO template into an isolated external iOS probe and verify source bytes."
+        },
+        {
+          "id": "run-so-device",
+          "file": ".claude/skills/testing-skill/tests/fixtures/scriptableobjects/SODeviceProbe.cs",
+          "symbol": "SODeviceProbe.Run",
+          "anchor": "private static async void Run()",
+          "summary": "Run all six SO modes across two Player launches, verify real providers and clean the disposable remote player."
+        },
+        {
+          "id": "build-so-device",
+          "file": ".claude/skills/testing-skill/tests/Editor/SODeviceProbeBuilder.cs",
+          "symbol": "SODeviceProbeBuilder.Build",
+          "anchor": "public static void Build()",
+          "summary": "Export the independent iOS fixture with IL2CPP High stripping and private signing selectors."
+        }
+      ]
+    },
+    {
+      "id": "unity-performance",
+      "summary": "Mobile device pressure, adaptive FPS installation and policy, recurring runtime cost, content lifetime, simulation, and matched performance verification",
+      "document": "skills/ai-index/modules/unity-performance.md",
+      "sources": [
+        "plugin/skills/unity-performance-skill",
+        "examples/performance-cases"
+      ],
+      "dependencies": [
+        {
+          "module": "unity-code",
+          "reason": "Reuses the existing callback, managed allocation and resource ownership procedures."
+        },
+        {
+          "module": "unity-effects",
+          "reason": "Checks native effect behavior and the affected renderer."
+        },
+        {
+          "module": "unity-testing",
+          "reason": "Binds comparisons to the actual workload and target."
+        }
+      ],
+      "code_targets": [
+        {
+          "id": "install-mobile-frame-pacing",
+          "file": "plugin/skills/unity-performance-skill/scripts/ensure_mobile_frame_pacing.py",
+          "symbol": "ensure",
+          "anchor": "def ensure(project, check, work_directory, inactive_adaptive_framerate=False):",
+          "summary": "Inspect and preserve an existing owner or install the complete embedded package into one Unity game."
+        },
+        {
+          "id": "read-mobile-device-pressure",
+          "file": "plugin/skills/unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "DevicePerformanceMonitor.Sample",
+          "anchor": "public DevicePressure Sample(double now, float frameSeconds, double frameBudgetSeconds)",
+          "summary": "Poll mobile signals and combine recent memory warnings with bounded frame timing observations."
+        },
+        {
+          "id": "select-mobile-frame-rate",
+          "file": "plugin/skills/unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "FrameRatePolicy.Select",
+          "anchor": "public static FrameRateTier Select(FrameRateTier current, DevicePressure pressure)",
+          "summary": "Select one of four frame rate tiers from the game's current pressure and tier."
+        },
+        {
+          "id": "begin-mobile-frame-mode",
+          "file": "plugin/skills/unity-performance-skill/assets/mobile-frame-pacing/Runtime/MobileFramePacing.cs",
+          "symbol": "MobileFramePacing.BeginMode",
+          "anchor": "public static void BeginMode(FrameRateTier startingTier, bool adaptive = true,",
+          "summary": "Start a game-owned mode with its initial rate and optional pressure policy."
+        }
+      ]
+    },
+    {
+      "id": "unity-tech-explain",
+      "summary": "Unity explanations from the user-owned field or Inspector control through setup, gameplay action and observable result",
+      "document": "skills/ai-index/modules/unity-tech-explain.md",
+      "sources": [
+        "plugin/skills/unity-tech-explain-skill"
+      ],
+      "dependencies": [
+        {
+          "module": "unity-code",
+          "reason": "Owns the installed task menu, the section reader and the wallet implementation used by the walkthrough."
+        },
+        {
+          "module": "catalog",
+          "reason": "Ships and checks explanation routing from every public domain."
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "summary": "Public task and domain routing, extension ownership, plugin distribution, YoFaAssets comparison and repository tests",
+      "document": "skills/ai-index/modules/catalog.md",
+      "sources": [
+        "README.md",
+        "docs",
+        "examples/charge-pulse",
+        "examples/job-state-batches",
+        ".claude/skills/testing-skill",
+        ".claude-plugin",
+        "plugin/.claude-plugin",
+        "plugin/hooks",
+        "plugin/agents"
+      ],
+      "dependencies": [],
+      "code_targets": [
+        {
+          "id": "verify-package-discovery",
+          "file": ".claude/skills/testing-skill/tests/test_skill_catalog.py",
+          "symbol": "PublicSkillCatalogTests.test_all_catalogs_list_the_same_public_packages",
+          "anchor": "def test_all_catalogs_list_the_same_public_packages(self):",
+          "summary": "Compare public folders with the release list, catalog, comparison and AI index."
+        },
+        {
+          "id": "verify-plugin-metadata",
+          "file": ".claude/skills/testing-skill/tests/test_skill_catalog.py",
+          "symbol": "SkillCatalogTests.test_claude_plugin_discovery_and_skill_metadata",
+          "anchor": "def test_claude_plugin_discovery_and_skill_metadata(self):",
+          "summary": "Check the plugin manifest, published Skill names and descriptions, folder-name agreement and implicit selection."
+        },
+        {
+          "id": "verify-package-local-links",
+          "file": ".claude/skills/testing-skill/tests/test_skill_catalog.py",
+          "symbol": "PublicSkillCatalogTests.test_package_links_resolve_and_references_are_linked",
+          "anchor": "def test_package_links_resolve_and_references_are_linked(self):",
+          "summary": "Verify project precedence and the standalone CLI route in every public entry, then resolve package references."
+        },
+        {
+          "id": "verify-job-state-batches",
+          "file": "examples/job-state-batches/Assets/Editor/Tools/JobStateBatches/Tests/CompletedBatchCases.cs",
+          "symbol": "CompletedBatchCases.EnemyChaseMovesWithoutPresentationAndRetiresOnlyAtPlayer",
+          "anchor": "public IEnumerator EnemyChaseMovesWithoutPresentationAndRetiresOnlyAtPlayer()",
+          "summary": "Enter the saved enemy scene and verify Job-owned movement with its presentation subscriber detached. This suite also covers the fireball, coin, platform and formation scenes."
+        },
+        {
+          "id": "replay-responsive-layouts",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/ResponsiveLayouts/ResponsiveLayoutCases.cs",
+          "symbol": "ResponsiveLayoutCases.Review",
+          "anchor": "static IEnumerator Review(string name, Action<VisualElement, LayoutText> bind, Func<VisualElement, LayoutProfile, LayoutText, RenderTexture, IEnumerator> check,",
+          "summary": "Mount one Toolkit tree in Unity Play Mode and replay every fixture locale against orientation and safe-area profiles.",
+          "related": [
+            {
+              "module": "catalog",
+              "target": "refresh-layout-text",
+              "reason": "Changes locale on the mounted labels and buttons without replacing the view."
+            }
+          ]
+        },
+        {
+          "id": "refresh-layout-text",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/ResponsiveLayouts/LayoutText.cs",
+          "symbol": "LayoutText.SelectLocale",
+          "anchor": "public void SelectLocale(int localeIndex)",
+          "summary": "Apply the selected fixture locale and culture-aware arguments to the existing Toolkit text elements."
+        },
+        {
+          "id": "draw-canvas-confirmation",
+          "file": "examples/charge-pulse/Assets/Editor/Tests/ResponsiveLayouts/CanvasConfirmation.cs",
+          "symbol": "CanvasConfirmation.Draw",
+          "anchor": "public void Draw(Vector2Int size, Rect safe, float scale, string profile)",
+          "summary": "Project the Canvas confirmation dialog into the same viewport and usable bounds for native render and input parity checks."
+        },
+        {
+          "id": "build-ui-guide",
+          "file": "docs/ui-guide/build.py",
+          "symbol": "build",
+          "anchor": "def build(output, revision, repo_url=None):",
+          "summary": "Render the packaged UI guide, Gold Panner casebook and screen record as a local static site. Bind non-page links to the local checkout or a revision-specific --repo-url and copy the editable Markdown record into the site."
+        }
+      ]
+    }
+  ]
+}
