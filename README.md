@@ -28,6 +28,19 @@ python3 -B tools/install.py
 
 The installer copies `plugin/` to `~/.claude/skills/qin-claude-unity-skill/` (or under `$CLAUDE_CONFIG_DIR`). Claude Code loads it in every project as the plugin `qin-claude-unity-skill@skills-dir` from the next session. In a Unity project its SessionStart hook adds one routing line and reports outstanding tagged Unity runs; elsewhere it stays silent. The installer keeps receipts and backups in `~/.claude/qin-skill-packs/`, refuses to overwrite a folder it does not own, reports duplicate Skills and never edits `settings.json`, `CLAUDE.md` or any Codex directory.
 
+### Install from GitHub
+
+Without a local checkout, Claude Code can install the pack straight from this repository:
+
+```bash
+claude plugin marketplace add qinbatista/qin-claude-unity-skill
+claude plugin install qin-claude-unity-skill@qin-claude-unity-skill
+```
+
+Update with `claude plugin marketplace update qin-claude-unity-skill` followed by `claude plugin update qin-claude-unity-skill@qin-claude-unity-skill`.
+Use one method per machine: a GitHub install and a `tools/install.py` install of the same pack would
+load its Skills twice, and `tools/status.py` reports that as a conflict.
+
 | Task | Command |
 | --- | --- |
 | Update from this checkout | `python3 -B tools/update.py` (`--pull` fast-forwards the checkout first) |

@@ -25,6 +25,18 @@ python3 -B tools/install.py
 
 建议同时安装通用包 `qin-claude-skills`（任务分析、Git、临时文件、知识库、验证）。
 
+### 从 GitHub 安装
+
+不需要本地仓库，Claude Code 可以直接从本仓库安装：
+
+```bash
+claude plugin marketplace add qinbatista/qin-claude-unity-skill
+claude plugin install qin-claude-unity-skill@qin-claude-unity-skill
+```
+
+更新：先 `claude plugin marketplace update qin-claude-unity-skill`，再 `claude plugin update qin-claude-unity-skill@qin-claude-unity-skill`。
+同一台电脑只用一种方式安装：GitHub 安装和 `tools/install.py` 安装同时存在会让 Skill 加载两次，`tools/status.py` 会报告冲突。
+
 ## 使用
 
 自然语言自动触发，例如“优化 Unity 内存”“用 UI Toolkit 做一个设置界面”“检查这段 Unity C#”；也可手动调用 `/qin-claude-unity-skill:<skill>`。需要连接 Unity Editor 时，参见 [Unity MCP 与官方 Unity 插件](plugin/skills/unity-code-skill/references/unity-mcp.md)（是否安装由用户决定）。
