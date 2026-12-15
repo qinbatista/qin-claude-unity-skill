@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this pack. Versions follow [semantic versioning](docs/COMPATIBILITY.md#version-policy);
+the top entry always equals `plugin/.claude-plugin/plugin.json`.
+
+## 1.0.0 - 2026-12-14
+
+First Claude Code edition, ported from `qin-unity-skills@938daac`. Verified with Claude Code 2.1.345.
+
+### Added
+- Claude Code plugin layout (`plugin/`) installed as the skills-dir plugin `qin-claude-unity-skill@skills-dir`.
+- `tools/` installer, updater, status, rollback, uninstaller and `verify.py`; receipts and backups in `~/.claude/qin-skill-packs/`.
+- SessionStart hook that is silent outside Unity projects and reports outstanding tagged Unity runs inside them.
+- `unity-runtime-reviewer` subagent for an independent runtime-cost review.
+- `unity-code-skill/references/unity-mcp.md`: when to use Unity's official MCP server, the official `unity` plugin, Unity CLI or these Skills.
+- Pack-level tests: structure, links, Codex isolation, hooks, installer.
+- Maintainer docs: architecture, authoring, compatibility, upgrade, Codex parity; README.zh.md.
+
+### Changed
+- All ten Skills: Claude frontmatter with English and Chinese triggers; script paths via `${CLAUDE_SKILL_DIR}`.
+- `read_topic.py` accepts `qin-claude-unity-skill:<skill>`; `unity_task_workspace.py` finds the general pack's Workflow in the Claude home; `review_project.py` takes its task id from `CLAUDE_CODE_SESSION_ID`.
+- Repository test map moved to `.claude/skills/testing-skill`; catalog tests read `plugin.json` and frontmatter instead of Codex metadata.
+- Delivery: local commits; push only on explicit request.
+
+### Removed
+- Codex-only metadata and distribution: `agents/openai.yaml`, plugin mirror, `skills.json`, publish and Pages workflows.
