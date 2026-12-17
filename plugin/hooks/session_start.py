@@ -12,7 +12,9 @@ from pathlib import Path
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_TOOL = PLUGIN_ROOT / "skills" / "unity-code-skill" / "scripts" / "unity_task_workspace.py"
 ROUTING = ("Unity project detected{version}. For Unity work use the qin-claude-unity-skill Skills "
-           "(mixed or unfamiliar work starts at unity-code-skill's task menu); end every Unity change with "
+           "(mixed or unfamiliar work starts at unity-code-skill's task menu) before Unity's official unity:using-unity; "
+           "open that one for engine topics this pack lacks, per unity-code-skill/references/official-unity-skill.md, "
+           "and keep this pack's rules on conflict. End every Unity change with "
            "unity-performance-skill's runtime cost review; Unity explanations follow unity-tech-explain-skill's three-part format.")
 
 

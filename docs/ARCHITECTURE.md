@@ -39,8 +39,10 @@ Receipts and rollback backups live in `~/.claude/qin-skill-packs/`.
 - General work (task scope, Git, Cache, memory, verification) belongs to the separately
   installed general pack `qin-claude-skills`. Unity Skills name it in plain text; they never
   link across packs, because repository and install layouts differ.
-- Live Editor access goes through Unity's official MCP server or the official `unity` Claude Code
-  plugin when the user has installed them ([unity-mcp.md](../plugin/skills/unity-code-skill/references/unity-mcp.md)).
+- Live Editor access goes through Unity's CLI or official MCP server when the user has installed
+  them ([unity-mcp.md](../plugin/skills/unity-code-skill/references/unity-mcp.md)).
+- Engine topics without a procedure here go to the official `unity` plugin's `unity:using-unity`
+  ([official-unity-skill.md](../plugin/skills/unity-code-skill/references/official-unity-skill.md)).
   This pack does not bundle an MCP server and does not use the `unity` plugin name.
 
 ## Porting conventions

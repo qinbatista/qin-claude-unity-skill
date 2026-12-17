@@ -3,6 +3,20 @@
 All notable changes to this pack. Versions follow [semantic versioning](docs/COMPATIBILITY.md#version-policy);
 the top entry always equals `plugin/.claude-plugin/plugin.json`.
 
+## 1.1.0 - 2026-12-17
+
+Connects the pack to Unity's official `unity` plugin (`unity:using-unity`, checked at 0.1.10-beta). `tools/verify.py --installed` passes with
+Claude Code 2.1.347.
+
+### Added
+- `unity-code-skill/references/official-unity-skill.md`: which side leads each of the 35 official guides, how to open one, and which rule wins on conflict.
+- Task menu and Code menu rows for engine topics this pack has no procedure for.
+- `tests/test_official_unity.py`: every official guide has exactly one route, compared with the installed plugin when present.
+
+### Changed
+- `unity-code-skill` routing text and the SessionStart line start here before `unity:using-unity`.
+- `unity-mcp.md` prefers `unity command` for an open Editor with the Pipeline package and lists both plugin install methods.
+
 ## 1.0.0 - 2026-12-14
 
 First Claude Code edition, ported from `qin-unity-skills@938daac`. Verified with Claude Code 2.1.345.

@@ -49,7 +49,7 @@ load its Skills twice, and `tools/status.py` reports that as a conflict.
 | Uninstall | `python3 -B tools/uninstall.py` (`--purge-backups` also removes backups and receipt) |
 | Verify source and install | `python3 -B tools/verify.py [--installed]` |
 
-Skills trigger from natural language ("优化 Unity 内存", "用 UI Toolkit 做一个设置界面", "检查这段 Unity C#") or directly as `/qin-claude-unity-skill:<skill>`. For a live Editor connection, see [Unity MCP and the official Unity plugin](plugin/skills/unity-code-skill/references/unity-mcp.md).
+Skills trigger from natural language ("优化 Unity 内存", "用 UI Toolkit 做一个设置界面", "检查这段 Unity C#") or directly as `/qin-claude-unity-skill:<skill>`. For a live Editor connection, see [Unity MCP and the Editor channel](plugin/skills/unity-code-skill/references/unity-mcp.md). With Unity's official `unity` plugin installed, [its guides cover the engine topics this pack leaves out](plugin/skills/unity-code-skill/references/official-unity-skill.md).
 
 ## Contribute changes
 

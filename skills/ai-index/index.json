@@ -11,7 +11,8 @@
       "summary": "Pack task menu, server data ownership, ScriptableObject storage, Singleton, C# checks, Jobs, resource lifetimes, SDK integration and the daily CLI launcher",
       "document": "skills/ai-index/modules/unity-code.md",
       "sources": [
-        "plugin/skills/unity-code-skill"
+        "plugin/skills/unity-code-skill",
+        "tests/test_official_unity.py"
       ],
       "dependencies": [],
       "code_targets": [

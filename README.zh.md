@@ -39,7 +39,7 @@ claude plugin install qin-claude-unity-skill@qin-claude-unity-skill
 
 ## 使用
 
-自然语言自动触发，例如“优化 Unity 内存”“用 UI Toolkit 做一个设置界面”“检查这段 Unity C#”；也可手动调用 `/qin-claude-unity-skill:<skill>`。需要连接 Unity Editor 时，参见 [Unity MCP 与官方 Unity 插件](plugin/skills/unity-code-skill/references/unity-mcp.md)（是否安装由用户决定）。
+自然语言自动触发，例如“优化 Unity 内存”“用 UI Toolkit 做一个设置界面”“检查这段 Unity C#”；也可手动调用 `/qin-claude-unity-skill:<skill>`。需要连接 Unity Editor 时，参见 [Unity MCP 与 Editor 通道](plugin/skills/unity-code-skill/references/unity-mcp.md)。装有 Unity 官方插件 `unity` 时，本包没有覆盖的引擎主题（联机、内购、广告、音频、物理、导航、URP、XR 等）交给官方指南，分工与冲突规则见 [official-unity-skill.md](plugin/skills/unity-code-skill/references/official-unity-skill.md)（是否安装由用户决定）。
 
 ## 仓库文档
 

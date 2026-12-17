@@ -8,6 +8,8 @@ This page is the maintainer checklist for one upgrade of this repository.
 2. Read the official documentation and changelog for Skills, plugins, hooks, subagents,
    memory, settings and MCP since the version in [COMPATIBILITY.md](COMPATIBILITY.md). Also check the
    official Unity MCP server and the `unity` Claude Code plugin for changes that overlap these Skills.
+   `tests/test_official_unity.py` lists guides that the installed plugin added or removed; reread the
+   defaults quoted in `official-unity-skill.md` by hand.
 3. Walk the feature table in COMPATIBILITY.md: keep, adapt, adopt or retire each row.
 4. Check new capabilities: adopt one only when it removes text, replaces prose with an
    enforced check, lowers always-on context or fixes an observed failure.

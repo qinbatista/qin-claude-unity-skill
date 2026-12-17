@@ -37,6 +37,7 @@ Pick the result below, open its domain menu, then read the linked headings for t
 | Choose a simulation or physics model, remove recurring work, reuse effects, or manage asset lifetimes | [Performance](../../unity-performance-skill/SKILL.md) |
 | Diagnose CPU, GC, GPU time, texture size or an unexplained frame spike | [Optimization by cost](#optimize-by-cost) |
 | Build a Player for testing, or verify a package already produced | [Build](../../unity-testing-skill/SKILL.md#test-packaging) or [inspect an existing package](../../unity-testing-skill/SKILL.md#existing-test-package) |
+| Add multiplayer, voice chat, live services, purchases, ads, audio, physics, navigation, tilemaps, URP features, XR, a Web build or another engine topic without its own row | [Work with Unity's official Skill](official-unity-skill.md#official-guide-leads) |
 | Configure scene lighting, a 2D or 3D system, Player Settings or release distribution | [Project settings and release](#project-settings-and-release) |
 
 Add a second domain for an actual dependency, change or proof. Apply the asset replacement procedure whenever work in any domain supersedes an existing Unity asset. Audit any Unity image touched through Assets. Launch CLI, tests and capture tools from a [tagged project Cache workspace](unity-cli.md#unity-cli-and-recording-output-locations). [Remove task-owned files and review earlier runs](unity-cli.md#close-a-unity-task-and-recover-interrupted-runs) when finishing or recovering work. A lookup ends at the rule. A change includes prerequisites and verification at the real consumer. Follow the headings or pass a menu fragment such as `"#optimize-by-cost"` to the [section reader](#read-one-section).
@@ -59,7 +60,7 @@ Use [Unity Performance](../../unity-performance-skill/SKILL.md#choose-an-operati
 
 Select the owner of the setting in the receiving project. For scene lights, Light2D or 3D light baking, use its lighting and render-pipeline workflow. For model import, physics or 2D/3D system configuration, resolve the project's importer, system or settings owner. For Player Settings, signing, store submission and release distribution, use the declared configuration or publishing workflow. A test build has its own [packaging route](../../unity-testing-skill/SKILL.md#test-packaging).
 
-Use the installed Unity or package version's official guidance for uncovered engine behavior. A material shading change, Sprite import or rig task can start at its existing Effects, Assets or Animation operation.
+For uncovered engine behavior use [Unity's official Skill](official-unity-skill.md#open-an-official-guide) or the documentation for the installed Unity or package version. A material shading change, Sprite import or rig task can start at its existing Effects, Assets or Animation operation.
 
 ## Read one section
 
@@ -76,6 +77,6 @@ Scene lookup: python3 -B "<pack>/unity-code-skill/scripts/read_topic.py" game-as
 
 ## Automatic routing in Claude Code
 
-No global configuration is needed. Claude Code selects these Skills from their descriptions, and the pack's SessionStart hook adds one short line in Unity projects (detected by `ProjectSettings/ProjectVersion.txt`) that names this menu, the closing runtime cost review and the explanation format, plus any outstanding tagged Unity runs found by `unity_task_workspace.py review`. Outside Unity projects the hook prints nothing.
+No global configuration is needed. Claude Code selects these Skills from their descriptions, and the pack's SessionStart hook adds one short line in Unity projects (detected by `ProjectSettings/ProjectVersion.txt`) that names this menu, the handoff to Unity's official Skill, the closing runtime cost review and the explanation format, plus any outstanding tagged Unity runs found by `unity_task_workspace.py review`. Outside Unity projects the hook prints nothing.
 
 Manual invocation uses the plugin-qualified names, for example `/qin-claude-unity-skill:unity-code-skill`. When the general `qin-claude-skills` pack is installed, its Code and Verify Skills supply shared writing and evidence standards and its Task Analyze, Workflow and Project Memory Skills own scope, Cache, Git and memory.

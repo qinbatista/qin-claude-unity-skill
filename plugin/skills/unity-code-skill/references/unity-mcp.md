@@ -1,16 +1,16 @@
-# Unity MCP and Unity's official agent tooling
+# Unity MCP and the Editor channel
 
-This pack supplies Qin's Unity engineering rules (ownership, data contracts, verification, runtime cost). Live Editor control comes from an MCP server or Unity's own agent tooling. Use them together; do not duplicate one with the other.
+This pack supplies Qin's Unity engineering rules (ownership, data contracts, verification, runtime cost). Live Editor control comes from Unity's CLI or an MCP server. For Unity's engine guides see [Work with Unity's official Skill](official-unity-skill.md).
 
-Facts below were checked on 2026-12-14 against Unity's MCP announcement (https://unity.com/blog/unity-ai-mcp-how-to-get-started, open beta) and the official plugin README (https://github.com/Unity-Technologies/unity-agent-plugin). Unity marks both as beta and changes them often: re-read those pages before relying on a command, and record the date you verified it.
+Facts below were checked on 2026-12-14 against Unity's MCP announcement (https://unity.com/blog/unity-ai-mcp-how-to-get-started, open beta) and the official plugin README (https://github.com/Unity-Technologies/unity-agent-plugin). Unity marks both as beta and changes them often: re-read those pages before relying on a command, and record the date you verified it. The `unity command` row and the plugin section were checked on 2026-12-17 against plugin `0.1.10-beta`.
 
 ## Choose the channel
 
 | Need | Use |
 | --- | --- |
-| Inspect or change the live scene, GameObjects, component values, console, build settings in an open Editor | The project's configured Unity MCP server |
+| Inspect or change the live scene, GameObjects, component values, console, build settings in an open Editor | The channel the project declares. Otherwise `unity command --project-path <project>` when the project has the `com.unity.pipeline` package (Unity 6.0+), which Unity recommends over MCP for clients with a shell. Otherwise the configured Unity MCP server |
 | Headless, reproducible runs: tests, imports, builds, replays, CI, anything a reviewer must re-run | Unity CLI batch mode from a tagged Cache run ([Unity CLI](unity-cli.md#unity-cli-and-recording-output-locations)) |
-| Unity engine API reference and Unity-authored engine guides | The official `unity` plugin's `/unity:using-unity` index, when installed |
+| Unity-authored engine guides | [Unity's official Skill](official-unity-skill.md#open-an-official-guide), when installed |
 | Architecture, data ownership, asset identity, verification, runtime cost, Qin project conventions | This pack's Skills |
 
 Project rules come first: when a project declares its own Editor bridge, MCP server or CLI workflow, use that. A batch-mode run cannot open a project that an Editor already has open; close the run you started or use the Editor channel instead.
@@ -23,7 +23,8 @@ Project rules come first: when a project declares its own Editor bridge, MCP ser
 
 ## Unity's Claude Code plugin
 
-- Plugin `unity` from marketplace `unity-agent-plugin`: `claude plugin marketplace add Unity-Technologies/unity-agent-plugin`, then `claude plugin install unity@unity-agent-plugin`. Its entry point is `/unity:using-unity`; it works best with Unity's CLI, which runs C# in the open Editor and can install Editors, create projects and run builds and tests.
+- Two install methods: the **Unity** entry in the Claude app's plugin directory, which follows the account, or `claude plugin marketplace add Unity-Technologies/unity-agent-plugin` followed by `claude plugin install unity@unity-agent-plugin`. Use one per machine. Either way its entry point is `/unity:using-unity`.
+- [Work with Unity's official Skill](official-unity-skill.md) owns the split of topics and the conflict rules.
 - Unity warns that its skills edit scripts, scenes and assets and that not every change can be undone from the Editor: commit or stash first.
 
 ## Community servers

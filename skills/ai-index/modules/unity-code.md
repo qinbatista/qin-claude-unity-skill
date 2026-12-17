@@ -2,6 +2,8 @@
 
 The [section reader](../../../plugin/skills/unity-code-skill/references/global-skill-routing.md#read-one-section) accepts short domains, bare Skill names and plugin-qualified names such as `qin-claude-unity-skill:unity-ui-skill`. The [installed routing cases](../../../.claude/skills/testing-skill/tests/test_topic_routing.py) compare their menus and check invalid paths and foreign plugin names.
 
+The [official Skill handoff](../../../plugin/skills/unity-code-skill/references/official-unity-skill.md) routes every guide of Unity's `unity:using-unity` to one leader and settles conflicts. The [handoff test](../../../tests/test_official_unity.py) compares it with the installed plugin.
+
 The [Unity installation rule](../../../plugin/skills/unity-code-skill/references/unity-cli.md#install-only-required-unity-packages) owns package selection for Editor setup and missing Build Support during a build. The pack menu, Code menu and test packaging workflow link to that rule.
 
 The [server data routing rule](../../../plugin/skills/unity-code-skill/references/so-data-controller.md#choose-the-owner-for-server-data) covers endpoint changes, incoming values and new data domains. The Code and Tech Explain entries use the same decision for implementation and explanation.
