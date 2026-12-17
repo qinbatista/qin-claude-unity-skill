@@ -1,4 +1,4 @@
-"""Show the installed version, source version, drift and conflicts of this pack."""
+"""Show whether the installation matches Qin Unity and this checkout, and the last daily check."""
 import sys
 from packlib import run, status
 

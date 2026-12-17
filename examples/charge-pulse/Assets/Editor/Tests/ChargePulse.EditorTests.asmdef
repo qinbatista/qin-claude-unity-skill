@@ -1,7 +1,0 @@
-{
-    "name": "ChargePulse.EditorTests",
-    "rootNamespace": "Qin.UnitySamples.Tests",
-    "references": ["ChargePulse.Runtime", "UnityEngine.UI"],
-    "includePlatforms": ["Editor"],
-    "optionalUnityReferences": ["TestAssemblies"]
-}

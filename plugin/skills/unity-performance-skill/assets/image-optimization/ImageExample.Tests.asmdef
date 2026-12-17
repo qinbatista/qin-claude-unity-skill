@@ -1,6 +1,0 @@
-{
-  "name": "ImageExample.Tests",
-  "references": ["UnityEngine.UI"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"]
-}

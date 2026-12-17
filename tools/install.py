@@ -1,4 +1,4 @@
-"""Install or update this pack from this checkout (backs up the previous install)."""
+"""Install or update from this checkout's shell and the installed Qin Unity pack (backs up the previous install)."""
 import argparse
 import sys
 from packlib import install, run

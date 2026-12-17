@@ -1,7 +1,8 @@
-"""SessionStart hook for qin-claude-unity-skill.
+"""SessionStart hook: keep the Skills identical to Qin Unity, then add the routing lines.
 
-Prints nothing outside Unity projects. In a Unity project it adds one routing
-line and reports outstanding tagged Unity runs. Never fails the session.
+Alignment runs in every folder when a session starts or resumes. The first start of a day also
+checks GitHub. One routing line applies everywhere; Unity projects get two more facts.
+Never fails the session.
 """
 import json
 import os
@@ -9,13 +10,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pack_sync
+
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_TOOL = PLUGIN_ROOT / "skills" / "unity-code-skill" / "scripts" / "unity_task_workspace.py"
-ROUTING = ("Unity project detected{version}. For Unity work use the qin-claude-unity-skill Skills "
-           "(mixed or unfamiliar work starts at unity-code-skill's task menu) before Unity's official unity:using-unity; "
-           "open that one for engine topics this pack lacks, per unity-code-skill/references/official-unity-skill.md, "
-           "and keep this pack's rules on conflict. End every Unity change with "
-           "unity-performance-skill's runtime cost review; Unity explanations follow unity-tech-explain-skill's three-part format.")
+EVERYWHERE = ("Qin Unity Skills {version} apply in every folder. For any request about Unity, Unity C#, game UI or art "
+              "(拆图, 画风) or game optimization (优化), choose the matching qin-claude-unity-skill:unity-*-skill yourself; "
+              "the user does not name it. Mixed work starts at unity-code-skill, before Unity's official unity:using-unity. "
+              "Read {root}/claude/host.md once before the first one.")
+UNITY_PROJECT = ("Unity project detected{editor}. End every Unity change with unity-performance-skill's runtime cost review; "
+                 "Unity explanations follow unity-tech-explain-skill's three-part format.")
 
 
 def unity_root(event):
@@ -57,14 +62,29 @@ def main():
         event = json.loads(sys.stdin.read() or "{}")
     except ValueError:
         event = {}
+    if not isinstance(event, dict):
+        event = {}
+    output = {"hookEventName": "SessionStart"}
+    result = {"hookSpecificOutput": output}
+    if event.get("source") in ("startup", "resume"):
+        try:
+            message, changed = pack_sync.start_session(PLUGIN_ROOT)
+        except Exception as error:  # A broken update must never block the user's session.
+            message, changed = f"Qin Unity 自动对齐出错，继续使用当前版本。原因：{error}", False
+        if message:
+            result["systemMessage"] = message
+        if changed:
+            output["reloadSkills"] = True
+    version = pack_sync.read_json(PLUGIN_ROOT / pack_sync.MANIFEST) or {}
+    lines = [EVERYWHERE.format(version=version.get("version", ""), root=PLUGIN_ROOT)]
     root = unity_root(event)
-    if root is None:
-        return
-    lines = [ROUTING.format(version=editor_version(root))]
-    signal = outstanding_runs(root)
-    if signal:
-        lines.append(signal)
-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}}))
+    if root is not None:
+        lines.append(UNITY_PROJECT.format(editor=editor_version(root)))
+        signal = outstanding_runs(root)
+        if signal:
+            lines.append(signal)
+    output["additionalContext"] = "\n".join(lines)
+    print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":

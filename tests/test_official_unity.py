@@ -6,7 +6,7 @@ from pathlib import Path
 
 from support import PLUGIN
 
-HANDOFF = PLUGIN / "skills" / "unity-code-skill" / "references" / "official-unity-skill.md"
+HANDOFF = PLUGIN / "claude" / "official-unity-skill.md"
 TOPIC_SECTIONS = ("## Official guide leads", "## This pack leads")
 INDEX_ENTRY = re.compile(r"^- \*\*([a-z0-9-]+)\*\*:", re.M)
 

@@ -1,89 +1,83 @@
-"""Install, update, rollback and uninstall against a throwaway CLAUDE_CONFIG_DIR."""
-import json
+"""Install, roll back and uninstall against a throwaway Claude home and Qin Unity pack."""
 import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from support import PLUGIN, manifest, skill_dirs
+from support import PLUGIN, fake_group
 
+import pack_sync
 import packlib
+from pack_sync import NAME, PackError
 
 
 class InstallerTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.home = Path(self.temp.name) / "claude-home"
-        self.env = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.home), "CLAUDE_BIN": "/nonexistent"})
-        self.env.start()
-        self.no_cli = mock.patch.object(packlib, "find_claude", return_value=None)
-        self.no_cli.start()
-        self.name = manifest()["name"]
-        self.target = self.home / "skills" / self.name
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.home = self.root / "claude-home"
+        self.group = fake_group(self.root)
+        self.target = self.home / "skills" / NAME
+        for patch in (mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.home)}),
+                      mock.patch.object(pack_sync, "GROUP", self.group)):
+            patch.start()
+            self.addCleanup(patch.stop)
 
-    def tearDown(self):
-        self.no_cli.stop()
-        self.env.stop()
-        self.temp.cleanup()
-
-    def test_install_update_rollback_uninstall(self):
+    def test_install_update_rollback_resume_uninstall(self):
         first = packlib.install()
-        self.assertEqual(first["status"], "installed")
-        self.assertTrue((self.target / ".claude-plugin" / "plugin.json").is_file())
-        self.assertEqual(sorted(first["skills"]), [path.name for path in skill_dirs()])
-        self.assertFalse(list(self.target.rglob("tests")), "tests must not be installed")
-        self.assertFalse(list(self.target.rglob("__pycache__")))
-        self.assertTrue(packlib.status()["installed_matches_source"])
-        receipt = json.loads((self.home / "qin-skill-packs" / f"{self.name}.json").read_text())
-        self.assertEqual(receipt["version"], manifest()["version"])
+        self.assertEqual((first["status"], first["version"]), ("installed", "1.0.0"))
+        self.assertEqual(first["skills"], ["unity-code-skill", "unity-ui-skill"])
+        state = packlib.status()
+        self.assertTrue(state["aligned"] and state["shell_matches_checkout"])
 
-        (self.target / "skills" / "local-edit.txt").write_text("drift", encoding="utf-8")
-        self.assertTrue(packlib.status()["installed_modified_since_install"])
+        fake_group(self.root, "2.0.0")
+        self.assertFalse(packlib.status()["aligned"])
         second = packlib.install()
-        self.assertEqual(second["status"], "updated")
-        self.assertFalse((self.target / "skills" / "local-edit.txt").exists())
-        self.assertTrue(Path(second["backup"]).is_dir())
+        self.assertEqual((second["status"], second["previous_version"], second["version"]), ("updated", "1.0.0", "2.0.0"))
 
-        restored = packlib.rollback()
-        self.assertEqual(restored["status"], "rolled_back")
-        self.assertTrue((self.target / "skills" / "local-edit.txt").exists())
+        self.assertEqual(packlib.rollback()["version"], "1.0.0")
+        self.assertEqual(pack_sync.start_session(self.target), (None, False))
+        self.assertEqual(packlib.status()["automatic_alignment"], "paused")
+        packlib.install()
+        self.assertEqual(packlib.status()["automatic_alignment"], "on")
 
+        (self.target / "hooks/hooks.json").write_text("{}")
+        self.assertFalse(packlib.status()["shell_matches_checkout"])
         removed = packlib.uninstall()
-        self.assertEqual(removed["status"], "uninstalled")
         self.assertFalse(self.target.exists())
         self.assertTrue(Path(removed["backup"]).is_dir())
         packlib.uninstall(purge_backups=True)
         self.assertFalse((self.home / "qin-skill-packs").exists())
         self.assertTrue((self.home / "skills").is_dir(), "the shared skills directory itself stays")
+        self.assertEqual(packlib.uninstall()["status"], "not_installed")
 
     def test_refuses_unowned_target_and_duplicates(self):
         self.target.mkdir(parents=True)
-        (self.target / "SKILL.md").write_text("---\nname: someone-else\n---\n", encoding="utf-8")
-        with self.assertRaises(packlib.PackError):
-            packlib.install()
-        with self.assertRaises(packlib.PackError):
-            packlib.uninstall()
-        self.assertTrue((self.target / "SKILL.md").exists(), "unowned directory must be untouched")
-
+        (self.target / "SKILL.md").write_text("someone else", encoding="utf-8")
+        for refused in (packlib.install, packlib.uninstall):
+            with self.assertRaises(PackError):
+                refused()
+        self.assertEqual((self.target / "SKILL.md").read_text(), "someone else")
         adopted = packlib.install(adopt=True)
-        self.assertEqual(adopted["status"], "updated")
         self.assertTrue(Path(adopted["backup"], "SKILL.md").exists(), "adopted directory is backed up, not deleted")
 
-        duplicate = self.home / "skills" / skill_dirs()[0].name
-        duplicate.mkdir(parents=True)
+        duplicate = self.home / "skills/unity-ui-skill"
+        duplicate.mkdir()
         (duplicate / "SKILL.md").write_text("---\nname: dup\n---\n", encoding="utf-8")
-        with self.assertRaises(packlib.PackError):
+        with self.assertRaisesRegex(PackError, "duplicate"):
             packlib.install()
-        self.assertEqual(packlib.install(force=True)["warnings"][0].split()[0], "standalone")
-
-    def test_other_skills_are_preserved(self):
-        other = self.home / "skills" / "someone-elses-skill"
-        other.mkdir(parents=True)
-        (other / "SKILL.md").write_text("---\nname: someone-elses-skill\n---\n", encoding="utf-8")
-        packlib.install()
+        self.assertEqual(len(packlib.install(force=True)["warnings"]), 1)
         packlib.uninstall(purge_backups=True)
-        self.assertTrue((other / "SKILL.md").exists())
+        self.assertTrue((duplicate / "SKILL.md").exists(), "other Skills are preserved")
+
+    def test_missing_qin_unity_is_refused_without_changes(self):
+        pack_sync.shutil.rmtree(self.group)
+        with self.assertRaisesRegex(PackError, "install qin-unity-skills"):
+            packlib.install()
+        self.assertFalse(self.target.exists())
+        self.assertIn("install qin-unity-skills", packlib.status()["qin_unity_problem"])
 
 
 if __name__ == "__main__":

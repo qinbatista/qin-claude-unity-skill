@@ -1,8 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "qin-claude-unity-skill",
-  "version": "1.1.0",
-  "description": "Qin's Unity Skills for Claude Code: C# architecture and ScriptableObject data, UI Toolkit, animation, effects and shaders, asset import and texture optimization, game asset analysis, iPhone Duo, testing, performance review and technical explanations.",
+  "description": "Qin Unity Skills for Claude Code, identical in content and version to the qin-unity-skills pack used by Codex and aligned automatically when a session starts.",
   "author": { "name": "Qin" },
   "keywords": ["unity", "csharp", "ui-toolkit", "shaders", "performance", "mobile", "testing"]
 }

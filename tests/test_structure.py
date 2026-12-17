@@ -1,59 +1,50 @@
+"""The Claude shell is well formed, and the built plugin loads every Qin Unity Skill."""
 import json
 import re
 import unittest
 
-from support import PLUGIN, REPO, SKILLS, frontmatter, manifest, skill_dirs
+from support import PLUGIN, REPO, built_plugin, frontmatter
 
-MAX_LISTING_CHARS = 1536  # description + when_to_use are truncated beyond this in the Skill listing
-MAX_BODY_LINES = 500
+import pack_sync
+
+MAX_LISTING_CHARS = 1536  # Claude Code truncates a longer description in the Skill listing.
 
 
 class StructureTests(unittest.TestCase):
-    def test_manifest_and_changelog_agree(self):
-        data = manifest()
-        self.assertRegex(data["version"], r"^\d+\.\d+\.\d+$")
-        self.assertEqual(data["name"], REPO.name, "plugin name must match the repository name")
-        top = re.search(r"^## \[?(\d+\.\d+\.\d+)\]?", (REPO / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
-        self.assertIsNotNone(top, "CHANGELOG.md needs a '## <version>' entry")
-        self.assertEqual(top.group(1), data["version"], "top CHANGELOG entry must match plugin.json version")
+    def test_repository_holds_no_copy_of_the_skills_or_version(self):
+        self.assertFalse((PLUGIN / "skills").exists(), "the Skills come from Qin Unity at build time")
+        data = json.loads((PLUGIN / pack_sync.MANIFEST).read_text(encoding="utf-8"))
+        self.assertEqual(data["name"], REPO.name)
+        self.assertNotIn("version", data, "the version comes from Qin Unity at build time")
 
-    def test_every_skill_has_valid_frontmatter(self):
-        names = []
-        for directory in skill_dirs():
-            fields, body = frontmatter(directory / "SKILL.md")
-            names.append(fields.get("name"))
-            self.assertEqual(fields.get("name"), directory.name)
-            self.assertRegex(fields["name"], r"^[a-z0-9-]{1,64}$")
-            description = fields.get("description", "")
-            self.assertGreater(len(description), 40, directory.name)
-            self.assertLessEqual(len(description) + len(fields.get("when_to_use", "")), MAX_LISTING_CHARS, directory.name)
-            self.assertLessEqual(len(body.splitlines()), MAX_BODY_LINES, directory.name)
-        self.assertEqual(len(names), len(set(names)))
+    def test_built_plugin_equals_qin_unity(self):
+        plugin = built_plugin()
+        self.assertEqual(pack_sync.read_plugin(plugin), pack_sync.read_group(pack_sync.GROUP))
 
-    def test_only_skill_directories_under_skills(self):
-        for entry in SKILLS.iterdir():
-            if entry.name.startswith("."):
-                continue
-            self.assertTrue((entry / "SKILL.md").is_file(), f"{entry} is not a Skill directory")
+    def test_every_shared_skill_is_listed_completely(self):
+        plugin = built_plugin()
+        for name in pack_sync.skill_names(plugin / "skills"):
+            fields, _ = frontmatter(plugin / "skills" / name / "SKILL.md")
+            self.assertEqual(fields["name"], name)
+            self.assertLessEqual(len(fields["description"]), MAX_LISTING_CHARS, name)
 
     def test_hooks_and_agents_are_well_formed(self):
-        hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-        for event, groups in hooks["hooks"].items():
-            for group in groups:
-                for hook in group["hooks"]:
-                    self.assertEqual(hook["type"], "command")
-                    self.assertIn("${CLAUDE_PLUGIN_ROOT}", hook["command"])
-                    self.assertLessEqual(hook.get("timeout", 60), 30, "session hooks must stay fast")
+        hooks = json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
+        self.assertEqual(list(hooks), ["SessionStart"])
+        for group in hooks["SessionStart"]:
+            for hook in group["hooks"]:
+                self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py", hook["command"])
+                # The daily check can spend 80 s on Qin Unity, 2 x 20 s on fetches and 90 s waiting for another session.
+                self.assertGreaterEqual(hook["timeout"], 80 + 2 * 20 + 90 + 15)
         for agent in sorted((PLUGIN / "agents").glob("*.md")):
             fields, body = frontmatter(agent)
-            self.assertEqual(fields.get("name"), agent.stem)
-            self.assertTrue(fields.get("description"))
-            self.assertTrue(body.strip())
+            self.assertEqual(fields["name"], agent.stem)
+            self.assertTrue(fields["description"] and body.strip())
 
-    def test_marketplace_points_at_plugin(self):
-        data = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["plugins"][0]["name"], manifest()["name"])
-        self.assertTrue((REPO / data["plugins"][0]["source"] / ".claude-plugin" / "plugin.json").is_file())
+    def test_shell_has_no_private_paths(self):
+        private = re.compile(r"/Users/[A-Za-z0-9._-]+/|LLM Memory/Projects/")
+        hits = [str(path) for path in PLUGIN.rglob("*") if path.is_file() and private.search(path.read_text(encoding="utf-8"))]
+        self.assertEqual(hits, [])
 
 
 if __name__ == "__main__":

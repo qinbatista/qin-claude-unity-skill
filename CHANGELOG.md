@@ -1,7 +1,16 @@
 # Changelog
 
-All notable changes to this pack. Versions follow [semantic versioning](docs/COMPATIBILITY.md#version-policy);
-the top entry always equals `plugin/.claude-plugin/plugin.json`.
+Changes to the Claude shell. The installed version always equals [qin-unity-skills](https://github.com/qinbatista/qin-unity-skills), which records changes to the Skills. Entries before 2026-12-17 (automatic alignment) used this repository's own version numbers.
+
+## 2026-12-17, automatic alignment
+
+First aligned version: Qin Unity 3.32.0, up from 10 to 15 Skills.
+
+- Every session start compares the plugin with the installed Qin Unity pack by version and content, and installs a difference at once. The first start of a day also checks GitHub for Qin Unity, Qin Optimization and Qin Artstation.
+- The routing line applies in every folder, so the pack no longer needs to be named.
+- Removed the hand-ported Skill copy, its tests, examples and guides. `qin-unity-skills` owns them. The last ported state is commit a055cdf.
+- Removed the marketplace entry and `tools/update.py`. `tools/install.py` installs and aligns.
+- Moved the Unity MCP and official Unity guides to `plugin/claude/` and added `host.md`.
 
 ## 1.1.0 - 2026-12-17
 

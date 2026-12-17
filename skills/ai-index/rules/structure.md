@@ -1,5 +1,3 @@
 # Structure and ownership
 
-Keep each public Skill's instructions and references in its own package under `plugin/skills/`, as listed in the root README catalog. `plugin/` is the installed payload; this index, the [test map](../../../.claude/skills/testing-skill/SKILL.md), `examples/` and `docs/` stay in the source repository. Unity Code owns the C# checker and the portable Singleton and local save sources in its assets folder. The test map covers their package and native behavior. Project routing lives in this index. The receiving game owns its authored assets, concrete implementation and runtime tests.
-
-Unity Assets and Unity Code share the [existing-game architecture workflow](../../../plugin/skills/unity-code-skill/references/unity-cli.md#existing-game-architecture) for verified layouts and feature walkthroughs. The [game code structure rules](../../../plugin/skills/unity-code-skill/references/unity-game-code-structure-design.md#ownership) apply to proposed code and examples as well as implementation.
+[Architecture](../../../docs/ARCHITECTURE.md) lists what each repository owns. `plugin/` is the shell, `tools/` installs it, `tests/` covers both. The complete plugin exists only as a build.
