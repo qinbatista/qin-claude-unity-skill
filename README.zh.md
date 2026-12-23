@@ -15,6 +15,10 @@ python3 -B tools/install.py
 
 插件安装到 `~/.claude/skills/qin-claude-unity-skill/`，在所有目录中生效。直接用自然语言提 Unity 需求即可，不需要提 Skill 的名字。安装器不修改 `settings.json`、`CLAUDE.md` 或 Codex 的配置。
 
+## 不开窗口
+
+Unity 工作全部在后台运行。钩子会拒绝打开编辑器、Hub、模拟器或打包程序窗口的调用。[background-only.md](plugin/claude/background-only.md) 为每种需求给出无窗口做法，包括 Play Mode 截图和录像。
+
 ## 自动对齐
 
 | 时机 | 动作 |

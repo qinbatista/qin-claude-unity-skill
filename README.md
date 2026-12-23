@@ -15,6 +15,10 @@ python3 -B tools/install.py
 
 The plugin goes to `~/.claude/skills/qin-claude-unity-skill/` and loads in every folder as `qin-claude-unity-skill@skills-dir`. Ask for Unity work in plain language. There is no need to name a Skill or the pack. The installer never edits `settings.json`, `CLAUDE.md` or Codex's configuration.
 
+## No windows
+
+Unity work stays in the background. A hook refuses calls that would open the Editor, Hub, Simulator or a built player, and [background-only.md](plugin/claude/background-only.md) gives the windowless route for each need, including Play Mode screenshots and video.
+
 ## Automatic alignment
 
 | When | What happens |

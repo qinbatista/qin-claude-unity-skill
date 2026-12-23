@@ -39,10 +39,11 @@ class SessionStartHookTests(unittest.TestCase):
     def test_routes_unity_work_in_any_folder(self):
         for source in ("startup", "resume", "clear", "compact"):
             context = self.context(self.root, source=source)
-            for expected in ("the user does not name it", "拆图", "优化", "unity-code-skill", f"{PLUGIN}/claude/host.md"):
+            for expected in ("the user does not name it", "拆图", "优化", "unity-code-skill", f"{PLUGIN}/claude/host.md", "Never open a Unity",
+                             f"{PLUGIN}/claude/background-only.md"):
                 self.assertIn(expected, context)
             self.assertNotIn("Unity project detected", context)
-            self.assertLess(len(context), 700)
+            self.assertLess(len(context), 1000)
 
     def test_adds_project_facts_from_a_subfolder(self):
         project = unity_project(self.root / "Game")
@@ -53,7 +54,7 @@ class SessionStartHookTests(unittest.TestCase):
             self.assertIn("Unity 6000.6.7f1", context)
             self.assertIn("unity-performance-skill", context)
             self.assertNotIn("tagged Unity run", context)
-            self.assertLess(len(context), 1000)
+            self.assertLess(len(context), 1300)
 
     def test_reports_outstanding_tagged_run(self):
         plugin = built_plugin()

@@ -1,5 +1,5 @@
 {
-  "description": "Keeps the Skills identical to the installed Qin Unity pack (GitHub check on the first start of each day) and routes Unity work in every folder.",
+  "description": "Keeps the Skills identical to the installed Qin Unity pack (GitHub check on the first start of each day), routes Unity work in every folder and refuses tool calls that would open a Unity window.",
   "hooks": {
     "SessionStart": [
       {
@@ -10,6 +10,18 @@
             "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"",
             "timeout": 240,
             "statusMessage": "Checking Qin Unity Skills"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|mcp__terminal__run_in_terminal|mcp__.*__open_application",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/hooks/window_guard.py\"",
+            "timeout": 10
           }
         ]
       }

@@ -30,7 +30,11 @@ class StructureTests(unittest.TestCase):
 
     def test_hooks_and_agents_are_well_formed(self):
         hooks = json.loads((PLUGIN / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
-        self.assertEqual(list(hooks), ["SessionStart"])
+        self.assertEqual(list(hooks), ["SessionStart", "PreToolUse"])
+        for group in hooks["PreToolUse"]:
+            self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/window_guard.py", group["hooks"][0]["command"])
+            for tool in ("Bash", "Write", "Edit", "mcp__terminal__run_in_terminal", "mcp__computer-use__open_application"):
+                self.assertTrue(re.fullmatch(group["matcher"], tool), tool)
         for group in hooks["SessionStart"]:
             for hook in group["hooks"]:
                 self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py", hook["command"])

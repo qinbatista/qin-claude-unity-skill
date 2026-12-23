@@ -17,8 +17,8 @@ Project rules come first: when a project declares its own Editor bridge, MCP ser
 
 ## Unity's MCP server (AI Assistant package)
 
-- Requirements stated by Unity: Unity 6 (6000.0) or later, the AI Assistant package, a project connected to Unity Cloud and access to Unity's AI beta. The bridge starts with the Editor, so the Editor must be running.
-- Setup is in the Editor: **Edit › Project Settings › AI › Unity MCP › Integrations**, select Claude Code, **Configure**. The first connection must be accepted on the same page by the user. A manual setup points an MCP entry at Unity's relay binary with `--mcp` (macOS arm64: `~/.unity/relay/relay_mac_arm64.app/Contents/MacOS/relay_mac_arm64`).
+- Requirements stated by Unity: Unity 6 (6000.0) or later, the AI Assistant package, a project connected to Unity Cloud and access to Unity's AI beta. The bridge starts with the Editor, so the Editor must be running. Use it only with an Editor that the user already opened; never open one for it.
+- The user does the setup in the Editor: **Edit › Project Settings › AI › Unity MCP › Integrations**, select Claude Code, **Configure**. The first connection must be accepted on the same page by the user. A manual setup points an MCP entry at Unity's relay binary with `--mcp` (macOS arm64: `~/.unity/relay/relay_mac_arm64.app/Contents/MacOS/relay_mac_arm64`).
 - Unity lists tools for scene management, script editing, console access, GameObject inspection and build settings, plus project-registered custom C# tools (for example `Unity_ReadConsole`).
 
 ## Unity's Claude Code plugin

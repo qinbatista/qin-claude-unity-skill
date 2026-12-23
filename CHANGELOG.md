@@ -2,6 +2,12 @@
 
 Changes to the Claude shell. The installed version always equals [qin-unity-skills](https://github.com/qinbatista/qin-unity-skills), which records changes to the Skills. Entries before 2026-12-17 (automatic alignment) used this repository's own version numbers.
 
+## 2026-12-23, no windows
+
+- A PreToolUse hook refuses calls that would open the Unity Editor, Hub, Simulator, an emulator or a built player, and C# test code that opens a Game window in batch mode.
+- `background-only.md` lists the windowless command for each need. `HeadlessCapture.cs` records Play Mode screenshots and MP4 in batch mode, checked with Unity 6000.3.6f1 and 6000.7.0f1 on Built-in and URP.
+- The session line states the rule in every folder.
+
 ## 2026-12-17, automatic alignment
 
 First aligned version: Qin Unity 3.32.0, up from 10 to 15 Skills.

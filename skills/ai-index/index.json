@@ -50,17 +50,35 @@
     },
     {
       "id": "shell",
-      "summary": "Claude-only guides, review agent and plugin manifest",
+      "summary": "Claude-only guides, window guard, headless recorder, review agent and plugin manifest",
       "document": "skills/ai-index/modules/shell.md",
       "sources": [
         "plugin/claude",
         "plugin/agents",
         "plugin/.claude-plugin",
         "tests/test_links.py",
-        "tests/test_official_unity.py"
+        "tests/test_official_unity.py",
+        "plugin/hooks/window_guard.py",
+        "plugin/hooks/hooks.json",
+        "tests/test_window_guard.py"
       ],
       "dependencies": [],
-      "code_targets": []
+      "code_targets": [
+        {
+          "id": "guard",
+          "file": "plugin/hooks/window_guard.py",
+          "symbol": "check",
+          "anchor": "def check(event):",
+          "summary": "Refuse a tool call that would open a window."
+        },
+        {
+          "id": "capture",
+          "file": "plugin/claude/headless/HeadlessCapture.cs",
+          "symbol": "HeadlessCapture",
+          "anchor": "public sealed class HeadlessCapture : MonoBehaviour",
+          "summary": "Record Play Mode in batch mode."
+        }
+      ]
     },
     {
       "id": "installer",

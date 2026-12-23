@@ -1,6 +1,8 @@
 # Qin Unity in Claude Code
 
-The Skills in this plugin are the same files that Codex uses, at the same version. Read their text with the substitutions below. Nothing else differs.
+The Skills in this plugin are the same files that Codex uses, at the same version. Read their text with the substitutions below. The Skill text is identical.
+
+**Never open a window.** Every Editor, player, simulator and capture run stays in the background, and a hook refuses visible launches. Before the first run read [Work without opening a window](background-only.md).
 
 | Shared text | In Claude Code |
 | --- | --- |
@@ -24,6 +26,7 @@ Codex and Claude share one checkout of each project under `~/.agents/skills/qin-
 
 ## Claude-only additions
 
+- [Work without opening a window](background-only.md), with a Play Mode screenshot and video recorder
 - [Unity MCP and the Editor channel](unity-mcp.md)
 - [Work with Unity's official Skill](official-unity-skill.md)
 

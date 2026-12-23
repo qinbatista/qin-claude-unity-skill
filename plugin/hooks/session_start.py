@@ -18,7 +18,8 @@ WORKSPACE_TOOL = PLUGIN_ROOT / "skills" / "unity-code-skill" / "scripts" / "unit
 EVERYWHERE = ("Qin Unity Skills {version} apply in every folder. For any request about Unity, Unity C#, game UI or art "
               "(拆图, 画风) or game optimization (优化), choose the matching qin-claude-unity-skill:unity-*-skill yourself; "
               "the user does not name it. Mixed work starts at unity-code-skill, before Unity's official unity:using-unity. "
-              "Read {root}/claude/host.md once before the first one.")
+              "Read {root}/claude/host.md once before the first one. Never open a Unity, Hub, Simulator or player window, "
+              "not even for a screenshot: {root}/claude/background-only.md has the windowless routes.")
 UNITY_PROJECT = ("Unity project detected{editor}. End every Unity change with unity-performance-skill's runtime cost review; "
                  "Unity explanations follow unity-tech-explain-skill's three-part format.")
 
